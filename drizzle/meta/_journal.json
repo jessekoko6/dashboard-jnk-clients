@@ -5,8 +5,50 @@
     {
       "idx": 0,
       "version": "5",
-      "when": 1732800000000,
-      "tag": "0000_init",
+      "when": 1788785580464,
+      "tag": "0000_initial_users",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1793315576329,
+      "tag": "0001_chilly_captain_britain",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1793316262465,
+      "tag": "0002_oval_nightshade",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1793317309434,
+      "tag": "0003_third_reptil",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1793397197000,
+      "tag": "0004_checkin_insights",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1793397197001,
+      "tag": "0005_checkin_insight_responses",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1793659214970,
+      "tag": "0006_trainerize_message_receiver",
       "breakpoints": true
     }
   ]

@@ -1,0 +1,1 @@
+ALTER TABLE `retention_source_events` MODIFY COLUMN `eventKind` enum('client_updated','cycle_opened','checkin_completed','checkin_missed','survey_submitted') NOT NULL;

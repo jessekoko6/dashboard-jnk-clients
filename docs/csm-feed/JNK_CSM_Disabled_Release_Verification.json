@@ -1,0 +1,34 @@
+{
+  "verifiedAt": "2026-11-09T12:45:56.118928+00:00",
+  "origin": "https://jnkcare-kthpgain.manus.space",
+  "liveVersion": "2f5411d0da863708c8e82c0601686cbda2b6a1ed",
+  "platformPublishedAt": "2026-11-08T17:07:41.496689934Z",
+  "feedAccess": "disabled/unavailable",
+  "authenticationSupplied": false,
+  "liveClientReadTested": false,
+  "GrokConnected": false,
+  "checks": [
+    {
+      "method": "GET",
+      "path": "/api/exports/csm/clients",
+      "status": 503,
+      "fixedErrorCode": "FEED_UNAVAILABLE",
+      "privateNoStore": true,
+      "clientDataReturned": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/exports/csm/clients",
+      "status": 405,
+      "fixedErrorCode": "METHOD_NOT_ALLOWED",
+      "clientDataReturned": false
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/exports/csm/clients",
+      "status": 405,
+      "fixedErrorCode": "METHOD_NOT_ALLOWED",
+      "clientDataReturned": false
+    }
+  ]
+}

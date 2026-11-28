@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-10T12:00:00Z",
+  "clients": [
+    {
+      "clientId": "fictional-zoom-draft-client-001",
+      "clientName": "Fictional Avery Half Attendance",
+      "assignedCoach": {
+        "id": "example-coach-001",
+        "name": "Fictional Coach",
+        "source": "GHL_CONTACT_OWNER"
+      },
+      "trafficLight": "YELLOW",
+      "riskReason": {
+        "code": "REPEATED_SCHEDULED_MISSES",
+        "text": "Repeated scheduled check-ins missed."
+      },
+      "followUpDate": "2026-11-09T15:00:00Z",
+      "sourceFreshness": {
+        "rosterImportedAt": "2026-11-07T11:45:00Z",
+        "caseUpdatedAt": "2026-11-07T11:50:00Z"
+      },
+      "zoomAttendance": {
+        "windowStart": "2026-10-13T12:00:00Z",
+        "windowEnd": "2026-11-10T12:00:00Z",
+        "callsOffered": 4,
+        "callsAttended": 2,
+        "callsWithReports": 4,
+        "attendanceShare": 0.5,
+        "missedLastTwoCalls": false,
+        "identityStatus": "VERIFIED",
+        "coverageStatus": "COMPLETE",
+        "eligibilityStatus": "ELIGIBLE",
+        "lastSuccessfulSyncAt": "2026-11-10T11:40:00Z",
+        "scoringApplied": false,
+        "thresholdsApproved": false,
+        "proposedTrafficLight": "GREEN",
+        "reasonCode": "ZOOM_AT_LEAST_HALF"
+      }
+    },
+    {
+      "clientId": "fictional-zoom-draft-client-002",
+      "clientName": "Fictional Blake Below Half",
+      "assignedCoach": {
+        "id": "example-coach-001",
+        "name": "Fictional Coach",
+        "source": "GHL_CONTACT_OWNER"
+      },
+      "trafficLight": "YELLOW",
+      "riskReason": {
+        "code": "REPEATED_SCHEDULED_MISSES",
+        "text": "Repeated scheduled check-ins missed."
+      },
+      "followUpDate": "2026-11-09T15:00:00Z",
+      "sourceFreshness": {
+        "rosterImportedAt": "2026-11-07T11:45:00Z",
+        "caseUpdatedAt": "2026-11-07T11:50:00Z"
+      },
+      "zoomAttendance": {
+        "windowStart": "2026-10-13T12:00:00Z",
+        "windowEnd": "2026-11-10T12:00:00Z",
+        "callsOffered": 4,
+        "callsAttended": 1,
+        "callsWithReports": 4,
+        "attendanceShare": 0.25,
+        "missedLastTwoCalls": false,
+        "identityStatus": "VERIFIED",
+        "coverageStatus": "COMPLETE",
+        "eligibilityStatus": "ELIGIBLE",
+        "lastSuccessfulSyncAt": "2026-11-10T11:40:00Z",
+        "scoringApplied": false,
+        "thresholdsApproved": false,
+        "proposedTrafficLight": "YELLOW",
+        "reasonCode": "ZOOM_BELOW_HALF"
+      }
+    },
+    {
+      "clientId": "fictional-zoom-draft-client-003",
+      "clientName": "Fictional Casey No Verified Attendance",
+      "assignedCoach": {
+        "id": "example-coach-001",
+        "name": "Fictional Coach",
+        "source": "GHL_CONTACT_OWNER"
+      },
+      "trafficLight": "YELLOW",
+      "riskReason": {
+        "code": "REPEATED_SCHEDULED_MISSES",
+        "text": "Repeated scheduled check-ins missed."
+      },
+      "followUpDate": "2026-11-09T15:00:00Z",
+      "sourceFreshness": {
+        "rosterImportedAt": "2026-11-07T11:45:00Z",
+        "caseUpdatedAt": "2026-11-07T11:50:00Z"
+      },
+      "zoomAttendance": {
+        "windowStart": "2026-10-13T12:00:00Z",
+        "windowEnd": "2026-11-10T12:00:00Z",
+        "callsOffered": 4,
+        "callsAttended": 0,
+        "callsWithReports": 4,
+        "attendanceShare": 0.0,
+        "missedLastTwoCalls": true,
+        "identityStatus": "VERIFIED",
+        "coverageStatus": "COMPLETE",
+        "eligibilityStatus": "ELIGIBLE",
+        "lastSuccessfulSyncAt": "2026-11-10T11:40:00Z",
+        "scoringApplied": false,
+        "thresholdsApproved": false,
+        "proposedTrafficLight": "YELLOW",
+        "reasonCode": "ZOOM_NO_VERIFIED_ATTENDANCE"
+      }
+    },
+    {
+      "clientId": "fictional-zoom-draft-client-004",
+      "clientName": "Fictional Drew New Client Grace",
+      "assignedCoach": {
+        "id": null,
+        "name": null,
+        "source": "UNASSIGNED"
+      },
+      "trafficLight": null,
+      "riskReason": null,
+      "followUpDate": null,
+      "sourceFreshness": {
+        "rosterImportedAt": "2026-11-07T11:45:00Z",
+        "caseUpdatedAt": null
+      },
+      "zoomAttendance": {
+        "windowStart": "2026-10-13T12:00:00Z",
+        "windowEnd": "2026-11-10T12:00:00Z",
+        "callsOffered": 0,
+        "callsAttended": 0,
+        "callsWithReports": 0,
+        "attendanceShare": null,
+        "missedLastTwoCalls": null,
+        "identityStatus": "VERIFIED",
+        "coverageStatus": "COMPLETE",
+        "eligibilityStatus": "ONBOARDING_GRACE",
+        "lastSuccessfulSyncAt": "2026-11-10T11:40:00Z",
+        "scoringApplied": false,
+        "thresholdsApproved": false,
+        "proposedTrafficLight": null,
+        "reasonCode": "ZOOM_ONBOARDING_GRACE"
+      }
+    },
+    {
+      "clientId": "fictional-zoom-draft-client-005",
+      "clientName": "Fictional Emery Unmatched Identity",
+      "assignedCoach": {
+        "id": null,
+        "name": null,
+        "source": "UNASSIGNED"
+      },
+      "trafficLight": null,
+      "riskReason": null,
+      "followUpDate": null,
+      "sourceFreshness": {
+        "rosterImportedAt": "2026-11-07T11:45:00Z",
+        "caseUpdatedAt": null
+      },
+      "zoomAttendance": {
+        "windowStart": "2026-10-13T12:00:00Z",
+        "windowEnd": "2026-11-10T12:00:00Z",
+        "callsOffered": 4,
+        "callsAttended": null,
+        "callsWithReports": 4,
+        "attendanceShare": null,
+        "missedLastTwoCalls": null,
+        "identityStatus": "UNVERIFIED",
+        "coverageStatus": "COMPLETE",
+        "eligibilityStatus": "ELIGIBLE",
+        "lastSuccessfulSyncAt": "2026-11-10T11:40:00Z",
+        "scoringApplied": false,
+        "thresholdsApproved": false,
+        "proposedTrafficLight": null,
+        "reasonCode": "ZOOM_IDENTITY_UNVERIFIED"
+      }
+    },
+    {
+      "clientId": "fictional-zoom-draft-client-006",
+      "clientName": "Fictional Finley Partial Reports",
+      "assignedCoach": {
+        "id": "example-coach-001",
+        "name": "Fictional Coach",
+        "source": "GHL_CONTACT_OWNER"
+      },
+      "trafficLight": "YELLOW",
+      "riskReason": {
+        "code": "REPEATED_SCHEDULED_MISSES",
+        "text": "Repeated scheduled check-ins missed."
+      },
+      "followUpDate": "2026-11-09T15:00:00Z",
+      "sourceFreshness": {
+        "rosterImportedAt": "2026-11-07T11:45:00Z",
+        "caseUpdatedAt": "2026-11-07T11:50:00Z"
+      },
+      "zoomAttendance": {
+        "windowStart": "2026-10-13T12:00:00Z",
+        "windowEnd": "2026-11-10T12:00:00Z",
+        "callsOffered": 4,
+        "callsAttended": 1,
+        "callsWithReports": 2,
+        "attendanceShare": null,
+        "missedLastTwoCalls": null,
+        "identityStatus": "VERIFIED",
+        "coverageStatus": "PARTIAL",
+        "eligibilityStatus": "ELIGIBLE",
+        "lastSuccessfulSyncAt": "2026-11-10T11:40:00Z",
+        "scoringApplied": false,
+        "thresholdsApproved": false,
+        "proposedTrafficLight": null,
+        "reasonCode": "ZOOM_REPORTS_INCOMPLETE"
+      }
+    },
+    {
+      "clientId": "fictional-zoom-draft-client-007",
+      "clientName": "Fictional Gray Recency Override",
+      "assignedCoach": {
+        "id": "example-coach-001",
+        "name": "Fictional Coach",
+        "source": "GHL_CONTACT_OWNER"
+      },
+      "trafficLight": "YELLOW",
+      "riskReason": {
+        "code": "REPEATED_SCHEDULED_MISSES",
+        "text": "Repeated scheduled check-ins missed."
+      },
+      "followUpDate": "2026-11-09T15:00:00Z",
+      "sourceFreshness": {
+        "rosterImportedAt": "2026-11-07T11:45:00Z",
+        "caseUpdatedAt": "2026-11-07T11:50:00Z"
+      },
+      "zoomAttendance": {
+        "windowStart": "2026-10-13T12:00:00Z",
+        "windowEnd": "2026-11-10T12:00:00Z",
+        "callsOffered": 6,
+        "callsAttended": 4,
+        "callsWithReports": 6,
+        "attendanceShare": 0.6666666666666666,
+        "missedLastTwoCalls": true,
+        "identityStatus": "VERIFIED",
+        "coverageStatus": "COMPLETE",
+        "eligibilityStatus": "ELIGIBLE",
+        "lastSuccessfulSyncAt": "2026-11-10T11:40:00Z",
+        "scoringApplied": false,
+        "thresholdsApproved": false,
+        "proposedTrafficLight": "YELLOW",
+        "reasonCode": "ZOOM_LAST_TWO_MISSED"
+      }
+    }
+  ],
+  "nextCursor": null,
+  "sources": [
+    {
+      "source": "ghl_roster",
+      "status": "healthy",
+      "lastSuccessAt": "2026-11-10T11:45:00Z",
+      "ageSeconds": 900
+    },
+    {
+      "source": "ghl_surveys",
+      "status": "healthy",
+      "lastSuccessAt": "2026-11-10T11:50:00Z",
+      "ageSeconds": 600
+    },
+    {
+      "source": "checkin_monitor",
+      "status": "healthy",
+      "lastSuccessAt": "2026-11-10T11:50:00Z",
+      "ageSeconds": 600
+    },
+    {
+      "source": "trainerize",
+      "status": "unknown",
+      "lastSuccessAt": null,
+      "ageSeconds": null
+    },
+    {
+      "source": "zoom",
+      "status": "healthy",
+      "lastSuccessAt": "2026-11-10T11:40:00Z",
+      "ageSeconds": 1200
+    }
+  ],
+  "coverage": {
+    "population": "active_current_clients",
+    "pageConsistency": "non_atomic",
+    "checkins": {
+      "monitoringEnabled": true,
+      "monitoringStartedAt": "2026-10-30T12:00:00Z",
+      "weeklyEnabled": true,
+      "anchoredBiweeklyEnabled": true,
+      "monthlyPhaseCoverage": "not_verified",
+      "latestRunStatus": "succeeded",
+      "latestRunFinishedAt": "2026-11-07T11:50:00Z",
+      "exactCoveredWindow": null,
+      "perClientCoverageVerified": null,
+      "coveragePercent": null
+    },
+    "clientTracker": {
+      "role": "reference_baseline",
+      "ongoingSync": false,
+      "baselineImportedAt": null
+    },
+    "trainerize": {
+      "activityInformationalOnly": true,
+      "messagesIncluded": false
+    }
+  }
+}

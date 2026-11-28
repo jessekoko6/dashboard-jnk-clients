@@ -1,0 +1,19 @@
+# GHL read-only contact-source contract
+
+Official endpoint documentation: https://marketplace.gohighlevel.com/docs/ghl/contacts/search-contacts-advanced . Official linked filter guide: https://doc.clickup.com/8631005/d/h/87cpx-158396/6e629989abe7fad . Verified 2026-10-29.
+
+`POST https://services.leadconnectorhq.com/contacts/search` is a documented read-only search. Required scope is `contacts.readonly` on a Sub-Account OAuth access token or Sub-Account Private Integration Token. Header `Version: 2023-02-21` is required along with Bearer authorization and JSON content type. No integration credentials from this chat/session may be copied out to the app; use its protected runtime credential input.
+
+Required body: `locationId` and `pageLimit`; standard pagination uses `page`, while cursor pagination uses `searchAfter` and must not also include `page`. Standard pagination supports at most 10,000 records and a maximum of 500 records per request. Paginate until total coverage is established; do not mark missing clients inactive after a partial read.
+
+Supported filter fields include `tags` with `eq`, `not_eq`, `contains`, `not_contains`, `exists`, `not_exists`; and `activeWorkflows` with `eq`, `not_eq`, `exists`, `not_exists`. Custom fields use `customFields.<field ID>`. Top-level filters combine as AND; nested groups may be AND or OR. The exact current-client tag must be verified rather than assumed. Known actual cadence workflow IDs are weekly db7bdbb7-6c42-47b4-9854-259c01d1c176, biweekly e02d3217-1b92-474c-9ccc-8a98aa707ce4, monthly 19e1b439-288f-4aa1-996b-c1d10aa61b96 and another monthly d3e37bba-3bbc-4242-bef7-a47463699cbb. Do not conclude a client's exact current cadence from merely having a historical date field; current workflow membership/conflicts require reconciliation.
+
+Search response contains `contacts` and `total`, contact `id`, `locationId`, email, tags, customFields [{id,value}], assignedTo and other contact fields. Ingest only necessary identity/coach/date/cadence fields, not unrelated application answers, sensitive free text, financial, health or attribution fields. Filter current-client eligibility, handle tag removal and pauses safely, and retain source coverage/error state. No contact mutations, message reads or sends are authorized for this adapter.
+
+## Standard contact Owner verification — 29 October 2026
+
+The user identified the standard GHL contact Owner as the coach source. Protected contact search returned `assignedTo` user IDs for 384 of 387 exact-current-client contacts (11 distinct IDs); three had no owner. This takes precedence over the separate `Client | Coach Assigned` custom field.
+
+Official supported directory contract: https://marketplace.gohighlevel.com/docs/2023-02-21/ghl/users/search-users/ . Read-only GET https://services.leadconnectorhq.com/users/search with Version2023-02-21, companyId=yUgwrEIRniDhXvTrMPFe, locationId=sTATGdVMRKSG0iclq2nb, limit100 and skip0 returned HTTP200, 47 users and count47. Scope users.readonly; retain minimal ID/display data, not staff contact or permissions fields. The older /users/?locationId endpoint worked but is deprecated, so is not selected for the new adapter. Official contact reference: https://marketplace.gohighlevel.com/docs/ghl/contacts/get-contact/ . No personal records were printed or edited in verification.
+
+Cached authorized custom-field definitions identify Deactivation Date as id hGFPnbGS9m1jXycW5nyV, key contact.deactivation_date, type DATE. Eight current-tagged contacts have a value. Effective CRM deactivation dates take priority over tracker references; contract end and tag absence alone do not prove cancellation. Complete-coverage roster reconciliation may remove a contact from current attention queues without deleting historical outcomes or guessing the reason.

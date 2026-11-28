@@ -1,0 +1,15 @@
+# Trainerize incoming-message contract — verified 2 November 2026
+
+Official source: https://developers.trainerize.com/reference/webhooks-v1 . Envelope contains id, eventType, created (UTC), data. Dedicated TR-SecretKey header. Sender timeout is 500 ms, three retries; acknowledge only after durable minimal receipt, then process asynchronously. Support also supplied type instead of eventType; contradictory fields must be rejected.
+
+https://developers.trainerize.com/reference/msgreceived documents data.userID (recipient context), messageID, threadID, fromUser.userID and messageExcerpt, and explicitly warns this can be one-to-one OR group private messages. The receiver discards the excerpt, incoming body and user names.
+
+Expanded official 200 schema at https://developers.trainerize.com/reference/post_message-get documents a request with real messageID and a direct object response: messageID, type (text/file/appear), source (user/activity), sender.id and sender.type (client/trainer), GMT sentTime YYYY-MM-DD HH:mm:ss, HTML-encoded body, attachment and unrelated optional data. No threadID or conversationType is documented. Do not infer those fields.
+
+Expanded official 200 schema at https://developers.trainerize.com/reference/post_message-getthreads documents userID, view (inbox/byClient/archived), clientID, start/count; response threads contain threadID, ccUsers userID, threadType (mainThread/otherThread), plus subjects/excerpts which are not retained. Official example has one extra array nesting. A single bounded read in actual event-recipient context must find exactly the real thread with exactly one counterpart equal to the verified client sender before text is retained. Missing/ambiguous/multiple counterpart cases fail closed. A mainThread label by itself is not direct-message proof.
+
+https://developers.trainerize.com/docs/getting-started says webhook registration/update requires contacting api@trainerize.com. Preserve existing subscriptions. No public webhook-creation endpoint or self-service account menu was verified. Registration, first authenticated event and actual successful detail retrieval remain separate unverified external activation steps. No historical enumeration/backfill or full bidirectional conversation coverage is claimed.
+
+## Provider clarification — 3 November 2026
+
+Harikesh at ABC Trainerize Technical Support confirmed in the user-forwarded reply: the `TR-SecretKey` cannot be manually selected. Their backend automatically generates a unique random verification key when adding a webhook URL. This supersedes the earlier dashboard-generated-key assumption. The receiver URL remains unchanged, and the user approved a fix and publication to accept the provider-issued value through a protected Head Coach-only import form, retaining only its group-bound digest. Do not reuse the earlier value pasted into chat without secure user input; recommend provider-side rotation. Registration is reported by support but authentic event receipt and successful `/message/get` direct-thread verification must still be tested separately.

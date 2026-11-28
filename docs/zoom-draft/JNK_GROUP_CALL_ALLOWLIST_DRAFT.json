@@ -1,0 +1,57 @@
+{
+  "status": "OWNER_PROVIDED_SCOPE_NOT_DEPLOYED",
+  "recordedOn": "2026-11-11",
+  "displayTimezone": "America/New_York",
+  "offerPolicy": "all_active_clients",
+  "zeroVerifiedAttendanceColor": "YELLOW",
+  "standaloneZoomRedAllowed": false,
+  "participantReportAccessVerified": false,
+  "scheduledInvitationsProveHeldCalls": false,
+  "nutritionAlternativeSessionPolicy": "SEPARATE_CLASSES_COUNT_EACH_INSTANCE",
+  "scheduleAuthority": "OWNER_CORRECTION_2026-11-11",
+  "scheduleCorrectionChangesHistoricalReports": false,
+  "meetings": [
+    {
+      "meetingId": "83553279771",
+      "label": "TRAINING WITH JESSE",
+      "invitationTimezone": "America/New_York",
+      "anchorLocalStart": "2026-11-11T18:00:00",
+      "weekday": "Wednesday",
+      "intervalWeeks": 1,
+      "easternTime": "18:00"
+    },
+    {
+      "meetingId": "84934891254",
+      "label": "BI WEEKLY SUPPORT CALL",
+      "invitationTimezone": "America/New_York",
+      "anchorLocalStart": "2026-11-14T09:00:00",
+      "weekday": "Saturday",
+      "intervalWeeks": 2,
+      "easternTime": "09:00"
+    },
+    {
+      "meetingId": "89641808881",
+      "label": "NUTRITION DEEP DIVE LIVE — afternoon",
+      "invitationTimezone": "America/New_York",
+      "anchorLocalStart": "2026-11-17T13:00:00",
+      "weekday": "Tuesday",
+      "intervalWeeks": 2,
+      "easternTime": "13:00"
+    },
+    {
+      "meetingId": "88248129017",
+      "label": "NUTRITION DEEP DIVE LIVE — evening",
+      "invitationTimezone": "America/New_York",
+      "anchorLocalStart": "2026-11-17T19:00:00",
+      "weekday": "Tuesday",
+      "intervalWeeks": 2,
+      "easternTime": "19:00"
+    }
+  ],
+  "privacy": {
+    "joinPasscodesStored": false,
+    "tokenizedCalendarLinksStored": false,
+    "signedInvitationLinksStored": false,
+    "rawAttendeeDataStored": false
+  }
+}

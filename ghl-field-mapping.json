@@ -1,0 +1,44 @@
+[
+  {
+    "id": "BEIbvBJIKkNIz3ybL6p3",
+    "name": "Client | Coach Assigned",
+    "fieldKey": "contact.client__coach_assigned",
+    "dataType": "TEXT"
+  },
+  {
+    "id": "G0xXrDRehsQjrpacvsMU",
+    "name": "Resign End Date",
+    "fieldKey": "contact.resign_end_date",
+    "dataType": "DATE"
+  },
+  {
+    "id": "SLfDxjtwXUywIKxDvy3T",
+    "name": "Client | End Date",
+    "fieldKey": "contact.program_end_date",
+    "dataType": "DATE"
+  },
+  {
+    "id": "UhksfiiX8fiYHZe4EoIt",
+    "name": "Date of first weekly check in",
+    "fieldKey": "contact.date_of_first_weekly_check_in",
+    "dataType": "DATE"
+  },
+  {
+    "id": "XuCIRxWDTmkeeECjJxGQ",
+    "name": "Client | Start Date",
+    "fieldKey": "contact.client_start_date",
+    "dataType": "DATE"
+  },
+  {
+    "id": "YTFmZv4YPOdO7L7YP6W9",
+    "name": "date of first bi-weekly check in",
+    "fieldKey": "contact.date_of_first_biweekly_check_in",
+    "dataType": "DATE"
+  },
+  {
+    "id": "zsHvSHcvdIndmro6QT4H",
+    "name": "Resign Start Date",
+    "fieldKey": "contact.resign_start_date",
+    "dataType": "DATE"
+  }
+]

@@ -1,0 +1,1849 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 2
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "clients": {
+      "maxItems": 200,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "clientName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320
+          },
+          "assignedCoach": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "name": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 320
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "GHL_CONTACT_OWNER",
+                  "GHL_CUSTOM_FIELD",
+                  "TRACKER_REFERENCE",
+                  "UNASSIGNED",
+                  "UNKNOWN"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "source"
+            ],
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "properties": {
+                  "source": {
+                    "const": "UNASSIGNED"
+                  },
+                  "id": {
+                    "type": "null"
+                  },
+                  "name": {
+                    "type": "null"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "source": {
+                    "enum": [
+                      "GHL_CONTACT_OWNER",
+                      "GHL_CUSTOM_FIELD",
+                      "TRACKER_REFERENCE",
+                      "UNKNOWN"
+                    ]
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "trafficLight": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "GREEN",
+                  "YELLOW",
+                  "RED",
+                  "INSUFFICIENT DATA"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "riskReason": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "const": "CASE_RESOLVED"
+                      },
+                      "text": {
+                        "type": "string",
+                        "const": "Coach marked the case resolved."
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "const": "REPEATED_SCHEDULED_MISSES"
+                      },
+                      "text": {
+                        "type": "string",
+                        "const": "Repeated scheduled check-ins missed."
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "const": "ISOLATED_SCHEDULED_MISS"
+                      },
+                      "text": {
+                        "type": "string",
+                        "const": "One scheduled check-in missed; no high-risk inference."
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "const": "RECORDED_ENGAGEMENT"
+                      },
+                      "text": {
+                        "type": "string",
+                        "const": "Engagement is recorded in the existing assessment."
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "const": "BELOW_RISK_THRESHOLD"
+                      },
+                      "text": {
+                        "type": "string",
+                        "const": "Recorded outcomes do not meet the existing risk threshold."
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "const": "SCHEDULE_OR_DATA_UNVERIFIED"
+                      },
+                      "text": {
+                        "type": "string",
+                        "const": "Schedule or source coverage needs verification."
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "const": "HEAD_COACH_REVIEW"
+                      },
+                      "text": {
+                        "type": "string",
+                        "const": "Head Coach review required."
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "const": "DASHBOARD_REVIEW"
+                      },
+                      "text": {
+                        "type": "string",
+                        "const": "Review the existing dashboard assessment."
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "followUpDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceFreshness": {
+            "type": "object",
+            "properties": {
+              "rosterImportedAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "caseUpdatedAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "rosterImportedAt",
+              "caseUpdatedAt"
+            ],
+            "additionalProperties": false
+          },
+          "zoomAttendance": {
+            "$ref": "#/$defs/zoomAttendance"
+          }
+        },
+        "required": [
+          "clientId",
+          "clientName",
+          "assignedCoach",
+          "trafficLight",
+          "riskReason",
+          "followUpDate",
+          "sourceFreshness"
+        ],
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "properties": {
+              "trafficLight": {
+                "const": "GREEN"
+              },
+              "riskReason": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "CASE_RESOLVED",
+                      "ISOLATED_SCHEDULED_MISS",
+                      "RECORDED_ENGAGEMENT",
+                      "BELOW_RISK_THRESHOLD",
+                      "DASHBOARD_REVIEW"
+                    ]
+                  }
+                },
+                "required": [
+                  "code"
+                ]
+              }
+            }
+          },
+          {
+            "properties": {
+              "trafficLight": {
+                "const": "YELLOW"
+              },
+              "riskReason": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "REPEATED_SCHEDULED_MISSES",
+                      "DASHBOARD_REVIEW"
+                    ]
+                  }
+                },
+                "required": [
+                  "code"
+                ]
+              }
+            }
+          },
+          {
+            "properties": {
+              "trafficLight": {
+                "const": "RED"
+              },
+              "riskReason": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "HEAD_COACH_REVIEW",
+                      "DASHBOARD_REVIEW"
+                    ]
+                  }
+                },
+                "required": [
+                  "code"
+                ]
+              }
+            }
+          },
+          {
+            "properties": {
+              "trafficLight": {
+                "const": "INSUFFICIENT DATA"
+              },
+              "riskReason": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "SCHEDULE_OR_DATA_UNVERIFIED",
+                      "DASHBOARD_REVIEW"
+                    ]
+                  }
+                },
+                "required": [
+                  "code"
+                ]
+              }
+            }
+          },
+          {
+            "properties": {
+              "trafficLight": {
+                "type": "null"
+              },
+              "riskReason": {
+                "type": "null"
+              },
+              "followUpDate": {
+                "type": "null"
+              },
+              "sourceFreshness": {
+                "properties": {
+                  "caseUpdatedAt": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "nextCursor": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "const": "ghl_roster"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "awaiting_setup",
+                "configured",
+                "healthy",
+                "stale",
+                "error",
+                "unknown"
+              ]
+            },
+            "lastSuccessAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "ageSeconds": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "source",
+            "status",
+            "lastSuccessAt",
+            "ageSeconds"
+          ],
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "properties": {
+                "lastSuccessAt": {
+                  "type": "null"
+                },
+                "ageSeconds": {
+                  "type": "null"
+                }
+              }
+            },
+            {
+              "properties": {
+                "lastSuccessAt": {
+                  "type": "string"
+                },
+                "ageSeconds": {
+                  "type": "integer"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "const": "ghl_surveys"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "awaiting_setup",
+                "configured",
+                "healthy",
+                "stale",
+                "error",
+                "unknown"
+              ]
+            },
+            "lastSuccessAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "ageSeconds": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "source",
+            "status",
+            "lastSuccessAt",
+            "ageSeconds"
+          ],
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "properties": {
+                "lastSuccessAt": {
+                  "type": "null"
+                },
+                "ageSeconds": {
+                  "type": "null"
+                }
+              }
+            },
+            {
+              "properties": {
+                "lastSuccessAt": {
+                  "type": "string"
+                },
+                "ageSeconds": {
+                  "type": "integer"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "const": "checkin_monitor"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "awaiting_setup",
+                "configured",
+                "healthy",
+                "stale",
+                "error",
+                "unknown"
+              ]
+            },
+            "lastSuccessAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "ageSeconds": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "source",
+            "status",
+            "lastSuccessAt",
+            "ageSeconds"
+          ],
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "properties": {
+                "lastSuccessAt": {
+                  "type": "null"
+                },
+                "ageSeconds": {
+                  "type": "null"
+                }
+              }
+            },
+            {
+              "properties": {
+                "lastSuccessAt": {
+                  "type": "string"
+                },
+                "ageSeconds": {
+                  "type": "integer"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "const": "trainerize"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "awaiting_setup",
+                "configured",
+                "healthy",
+                "stale",
+                "error",
+                "unknown"
+              ]
+            },
+            "lastSuccessAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "ageSeconds": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "source",
+            "status",
+            "lastSuccessAt",
+            "ageSeconds"
+          ],
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "properties": {
+                "lastSuccessAt": {
+                  "type": "null"
+                },
+                "ageSeconds": {
+                  "type": "null"
+                }
+              }
+            },
+            {
+              "properties": {
+                "lastSuccessAt": {
+                  "type": "string"
+                },
+                "ageSeconds": {
+                  "type": "integer"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "const": "zoom"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "awaiting_setup",
+                "configured",
+                "healthy",
+                "stale",
+                "error",
+                "unknown"
+              ]
+            },
+            "lastSuccessAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "ageSeconds": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "source",
+            "status",
+            "lastSuccessAt",
+            "ageSeconds"
+          ],
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "properties": {
+                "lastSuccessAt": {
+                  "type": "null"
+                },
+                "ageSeconds": {
+                  "type": "null"
+                }
+              }
+            },
+            {
+              "properties": {
+                "lastSuccessAt": {
+                  "type": "string"
+                },
+                "ageSeconds": {
+                  "type": "integer"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "minItems": 4,
+      "maxItems": 5,
+      "items": false
+    },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "population": {
+          "type": "string",
+          "const": "active_current_clients"
+        },
+        "pageConsistency": {
+          "type": "string",
+          "const": "non_atomic"
+        },
+        "checkins": {
+          "type": "object",
+          "properties": {
+            "monitoringEnabled": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "monitoringStartedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "weeklyEnabled": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "anchoredBiweeklyEnabled": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "monthlyPhaseCoverage": {
+              "type": "string",
+              "const": "not_verified"
+            },
+            "latestRunStatus": {
+              "type": "string",
+              "enum": [
+                "started",
+                "succeeded",
+                "partial",
+                "failed",
+                "pending",
+                "unknown"
+              ]
+            },
+            "latestRunFinishedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "exactCoveredWindow": {
+              "type": "null"
+            },
+            "perClientCoverageVerified": {
+              "type": "null"
+            },
+            "coveragePercent": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "monitoringEnabled",
+            "monitoringStartedAt",
+            "weeklyEnabled",
+            "anchoredBiweeklyEnabled",
+            "monthlyPhaseCoverage",
+            "latestRunStatus",
+            "latestRunFinishedAt",
+            "exactCoveredWindow",
+            "perClientCoverageVerified",
+            "coveragePercent"
+          ],
+          "additionalProperties": false
+        },
+        "clientTracker": {
+          "type": "object",
+          "properties": {
+            "role": {
+              "type": "string",
+              "const": "reference_baseline"
+            },
+            "ongoingSync": {
+              "type": "boolean",
+              "const": false
+            },
+            "baselineImportedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "role",
+            "ongoingSync",
+            "baselineImportedAt"
+          ],
+          "additionalProperties": false
+        },
+        "trainerize": {
+          "type": "object",
+          "properties": {
+            "activityInformationalOnly": {
+              "type": "boolean",
+              "const": true
+            },
+            "messagesIncluded": {
+              "type": "boolean",
+              "const": false
+            }
+          },
+          "required": [
+            "activityInformationalOnly",
+            "messagesIncluded"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "population",
+        "pageConsistency",
+        "checkins",
+        "clientTracker",
+        "trainerize"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "generatedAt",
+    "clients",
+    "nextCursor",
+    "sources",
+    "coverage"
+  ],
+  "additionalProperties": false,
+  "title": "JNK CSM Zoom v2 OFFLINE DRAFT — NOT IMPLEMENTED — NOT DEPLOYED",
+  "description": "DRAFT — NOT IMPLEMENTED — NOT DEPLOYED. Future undeployed GET /api/exports/csm/v2/clients, not a live URL. Baseline v1 fields, fixed risk reason text, overall light/reason semantics, coverage, and four ordered base source constraints are preserved. Exactly four sources without zoomAttendance, or five ordered sources with zoom fifth and zoomAttendance on EVERY row, even when reports/source are unknown. Empty client arrays are valid. No top-level feed fields added. Zoom is informational, fictional preview only: scoringApplied=false and thresholdsApproved=false. Standard JSON Schema handles shape and static gates; the accompanying standard-library validator handles age/window/count/ratio arithmetic. All client group calls are offered to all active clients; no cohorts or fields added. Attendance/live-time availability must never infer disengagement. Approved meeting IDs and timezone remain missing. No live source, job, integration, permission, or scoring change.",
+  "$defs": {
+    "zoomAttendance": {
+      "type": "object",
+      "properties": {
+        "windowStart": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+          "description": "UTC start of the trailing 28-day window; windowEnd minus 28 days."
+        },
+        "windowEnd": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+          "description": "UTC end of the trailing 28-day window; equals the top-level generatedAt."
+        },
+        "callsOffered": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Full eligible held-call denominator in the trailing 28 days. Client group calls are offered to all active clients; no cohorts are required. Excludes pre-enrollment, paused/ineligible periods, and the first 14-day onboarding grace. A particular live time may be impractical for a client and attendance must never imply disengagement. Never remove unknown-report calls from this denominator. Null if eligibility or the denominator is unverified. Approved meeting IDs and timezone remain missing; this fixture assumes hypothetical verified inputs only."
+        },
+        "callsAttended": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Confirmed email-match positive eligible call instances, deduplicated per instance. A known lower bound only when reports are PARTIAL. Null, not zero, for UNVERIFIED identity or UNAVAILABLE/UNKNOWN reports. No email or raw meeting identifiers are exported."
+        },
+        "callsWithReports": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Eligible held call instances with complete usable attendance reports. Null means unknown, not zero. Cannot exceed callsOffered when both counts are known."
+        },
+        "attendanceShare": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "callsAttended / callsOffered only with a known positive full eligible denominator, VERIFIED identity, ELIGIBLE eligibility, and COMPLETE reports. Otherwise null, including PARTIAL reports. May be numeric with one eligible call although a preview candidate then remains null."
+        },
+        "missedLastTwoCalls": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "True/false only when at least two eligible instances have verified consecutive complete outcomes. Otherwise null. PARTIAL window coverage may still have two verified complete latest outcomes, but cannot produce a candidate. Aggregate validation cannot independently prove consecutiveness."
+        },
+        "identityStatus": {
+          "type": "string",
+          "enum": [
+            "VERIFIED",
+            "UNVERIFIED"
+          ]
+        },
+        "coverageStatus": {
+          "type": "string",
+          "enum": [
+            "COMPLETE",
+            "PARTIAL",
+            "UNAVAILABLE",
+            "UNKNOWN"
+          ]
+        },
+        "eligibilityStatus": {
+          "type": "string",
+          "enum": [
+            "ELIGIBLE",
+            "ONBOARDING_GRACE",
+            "UNVERIFIED"
+          ]
+        },
+        "lastSuccessfulSyncAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "UTC last successful attendance retrieval, or null. A successful transport sync does not establish identity, eligibility, or complete report coverage."
+        },
+        "scoringApplied": {
+          "type": "boolean",
+          "const": false
+        },
+        "thresholdsApproved": {
+          "type": "boolean",
+          "const": false
+        },
+        "proposedTrafficLight": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "GREEN",
+                "YELLOW"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Wholly fictional preview of unapproved draft thresholds, never overall trafficLight or actual scoring. Live-time availability is not evidence of disengagement. Standalone RED is forbidden."
+        },
+        "reasonCode": {
+          "type": "string",
+          "enum": [
+            "ZOOM_AT_LEAST_HALF",
+            "ZOOM_BELOW_HALF",
+            "ZOOM_LAST_TWO_MISSED",
+            "ZOOM_NO_VERIFIED_ATTENDANCE",
+            "ZOOM_ONBOARDING_GRACE",
+            "ZOOM_IDENTITY_UNVERIFIED",
+            "ZOOM_ELIGIBILITY_UNVERIFIED",
+            "ZOOM_REPORTS_INCOMPLETE",
+            "ZOOM_NO_ELIGIBLE_CALLS",
+            "ZOOM_TOO_FEW_CALLS"
+          ]
+        }
+      },
+      "required": [
+        "windowStart",
+        "windowEnd",
+        "callsOffered",
+        "callsAttended",
+        "callsWithReports",
+        "attendanceShare",
+        "missedLastTwoCalls",
+        "identityStatus",
+        "coverageStatus",
+        "eligibilityStatus",
+        "lastSuccessfulSyncAt",
+        "scoringApplied",
+        "thresholdsApproved",
+        "proposedTrafficLight",
+        "reasonCode"
+      ],
+      "additionalProperties": false,
+      "description": "DRAFT — NOT IMPLEMENTED — NOT DEPLOYED. Optional future per-client informational object, mandatory for every row when and only when the fifth source is zoom. No scoring or threshold approval. Null-gate reason precedence is grace, identity, eligibility, reports, no eligible calls, too few calls; then zero verified attendance, verified last-two misses, aggregate half threshold. Recency always overrides an aggregate GREEN. Count/ratio/time arithmetic needs the supplementary validator.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "identityStatus": {
+                "const": "UNVERIFIED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "callsAttended": {
+                "type": "null"
+              },
+              "attendanceShare": {
+                "type": "null"
+              },
+              "missedLastTwoCalls": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "eligibilityStatus": {
+                "const": "UNVERIFIED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "callsOffered": {
+                "type": "null"
+              },
+              "attendanceShare": {
+                "type": "null"
+              },
+              "missedLastTwoCalls": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "eligibilityStatus": {
+                "const": "ONBOARDING_GRACE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "callsOffered": {
+                "const": 0
+              },
+              "callsAttended": {
+                "enum": [
+                  0,
+                  null
+                ]
+              },
+              "callsWithReports": {
+                "enum": [
+                  0,
+                  null
+                ]
+              },
+              "attendanceShare": {
+                "type": "null"
+              },
+              "missedLastTwoCalls": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "coverageStatus": {
+                "enum": [
+                  "PARTIAL",
+                  "UNAVAILABLE",
+                  "UNKNOWN"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "attendanceShare": {
+                "type": "null"
+              },
+              "proposedTrafficLight": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "coverageStatus": {
+                "const": "UNAVAILABLE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "callsAttended": {
+                "type": "null"
+              },
+              "callsWithReports": {
+                "enum": [
+                  0,
+                  null
+                ]
+              },
+              "missedLastTwoCalls": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "coverageStatus": {
+                "const": "UNKNOWN"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "callsAttended": {
+                "type": "null"
+              },
+              "callsWithReports": {
+                "type": "null"
+              },
+              "missedLastTwoCalls": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "callsOffered": {
+                "enum": [
+                  0,
+                  null
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "attendanceShare": {
+                "type": "null"
+              },
+              "missedLastTwoCalls": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "callsOffered": {
+                "const": 1
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "missedLastTwoCalls": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "attendanceShare": {
+                "type": "number"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "identityStatus": {
+                "const": "VERIFIED"
+              },
+              "eligibilityStatus": {
+                "const": "ELIGIBLE"
+              },
+              "coverageStatus": {
+                "const": "COMPLETE"
+              },
+              "callsOffered": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "callsAttended": {
+                "type": "integer"
+              },
+              "callsWithReports": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "missedLastTwoCalls": {
+                "type": "boolean"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "identityStatus": {
+                "const": "VERIFIED"
+              },
+              "eligibilityStatus": {
+                "const": "ELIGIBLE"
+              },
+              "coverageStatus": {
+                "enum": [
+                  "COMPLETE",
+                  "PARTIAL"
+                ]
+              },
+              "callsOffered": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "callsWithReports": {
+                "type": "integer",
+                "minimum": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "coverageStatus": {
+                "const": "COMPLETE"
+              },
+              "eligibilityStatus": {
+                "const": "ELIGIBLE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "callsOffered": {
+                "type": "integer"
+              },
+              "callsWithReports": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "coverageStatus": {
+                "const": "COMPLETE"
+              },
+              "identityStatus": {
+                "const": "VERIFIED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "callsAttended": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reasonCode": {
+                "const": "ZOOM_AT_LEAST_HALF"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "identityStatus": {
+                "const": "VERIFIED"
+              },
+              "eligibilityStatus": {
+                "const": "ELIGIBLE"
+              },
+              "coverageStatus": {
+                "const": "COMPLETE"
+              },
+              "callsOffered": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "callsWithReports": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "callsAttended": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "attendanceShare": {
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 1
+              },
+              "missedLastTwoCalls": {
+                "enum": [
+                  false,
+                  null
+                ]
+              },
+              "proposedTrafficLight": {
+                "const": "GREEN"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reasonCode": {
+                "const": "ZOOM_BELOW_HALF"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "identityStatus": {
+                "const": "VERIFIED"
+              },
+              "eligibilityStatus": {
+                "const": "ELIGIBLE"
+              },
+              "coverageStatus": {
+                "const": "COMPLETE"
+              },
+              "callsOffered": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "callsWithReports": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "callsAttended": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "attendanceShare": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "exclusiveMaximum": 0.5
+              },
+              "missedLastTwoCalls": {
+                "enum": [
+                  false,
+                  null
+                ]
+              },
+              "proposedTrafficLight": {
+                "const": "YELLOW"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reasonCode": {
+                "const": "ZOOM_LAST_TWO_MISSED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "identityStatus": {
+                "const": "VERIFIED"
+              },
+              "eligibilityStatus": {
+                "const": "ELIGIBLE"
+              },
+              "coverageStatus": {
+                "const": "COMPLETE"
+              },
+              "callsOffered": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "callsWithReports": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "callsAttended": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "attendanceShare": {
+                "type": "number"
+              },
+              "missedLastTwoCalls": {
+                "const": true
+              },
+              "proposedTrafficLight": {
+                "const": "YELLOW"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reasonCode": {
+                "const": "ZOOM_NO_VERIFIED_ATTENDANCE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "identityStatus": {
+                "const": "VERIFIED"
+              },
+              "eligibilityStatus": {
+                "const": "ELIGIBLE"
+              },
+              "coverageStatus": {
+                "const": "COMPLETE"
+              },
+              "callsOffered": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "callsWithReports": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "callsAttended": {
+                "const": 0
+              },
+              "attendanceShare": {
+                "const": 0
+              },
+              "missedLastTwoCalls": {
+                "enum": [
+                  true,
+                  null
+                ]
+              },
+              "proposedTrafficLight": {
+                "const": "YELLOW"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reasonCode": {
+                "const": "ZOOM_ONBOARDING_GRACE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "eligibilityStatus": {
+                "const": "ONBOARDING_GRACE"
+              },
+              "proposedTrafficLight": {
+                "const": null
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reasonCode": {
+                "const": "ZOOM_IDENTITY_UNVERIFIED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "identityStatus": {
+                "const": "UNVERIFIED"
+              },
+              "eligibilityStatus": {
+                "enum": [
+                  "ELIGIBLE",
+                  "UNVERIFIED"
+                ]
+              },
+              "proposedTrafficLight": {
+                "const": null
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reasonCode": {
+                "const": "ZOOM_ELIGIBILITY_UNVERIFIED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "identityStatus": {
+                "const": "VERIFIED"
+              },
+              "eligibilityStatus": {
+                "const": "UNVERIFIED"
+              },
+              "proposedTrafficLight": {
+                "const": null
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reasonCode": {
+                "const": "ZOOM_REPORTS_INCOMPLETE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "identityStatus": {
+                "const": "VERIFIED"
+              },
+              "eligibilityStatus": {
+                "const": "ELIGIBLE"
+              },
+              "coverageStatus": {
+                "enum": [
+                  "PARTIAL",
+                  "UNAVAILABLE",
+                  "UNKNOWN"
+                ]
+              },
+              "proposedTrafficLight": {
+                "const": null
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reasonCode": {
+                "const": "ZOOM_NO_ELIGIBLE_CALLS"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "identityStatus": {
+                "const": "VERIFIED"
+              },
+              "eligibilityStatus": {
+                "const": "ELIGIBLE"
+              },
+              "coverageStatus": {
+                "const": "COMPLETE"
+              },
+              "callsOffered": {
+                "const": 0
+              },
+              "proposedTrafficLight": {
+                "const": null
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reasonCode": {
+                "const": "ZOOM_TOO_FEW_CALLS"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "identityStatus": {
+                "const": "VERIFIED"
+              },
+              "eligibilityStatus": {
+                "const": "ELIGIBLE"
+              },
+              "coverageStatus": {
+                "const": "COMPLETE"
+              },
+              "callsOffered": {
+                "const": 1
+              },
+              "proposedTrafficLight": {
+                "const": null
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "sources": {
+            "minItems": 5
+          }
+        },
+        "required": [
+          "sources"
+        ]
+      },
+      "then": {
+        "properties": {
+          "clients": {
+            "items": {
+              "required": [
+                "zoomAttendance"
+              ]
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "clients": {
+            "items": {
+              "not": {
+                "required": [
+                  "zoomAttendance"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

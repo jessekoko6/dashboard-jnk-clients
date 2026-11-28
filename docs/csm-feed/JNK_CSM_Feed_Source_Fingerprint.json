@@ -1,0 +1,63 @@
+{
+  "status": "Published release confirmed; feed disabled and not connected",
+  "schemaVersion": 1,
+  "sourceFiles": [
+    {
+      "path": "server/retention/csmExport.ts",
+      "sha256": "fa5ba9927f774c3c8c453bd21a45c5fde35f43ce2f349be012f47b5fe5c50722"
+    },
+    {
+      "path": "server/retention/csmExportRepository.ts",
+      "sha256": "b70f8ea300c4280e7d5a8a1b6ca5f5b3c01fc0cf30b4205984206f31243413a2"
+    },
+    {
+      "path": "server/retention/csmExportContract.ts",
+      "sha256": "89b228d62c2d7cb4d8db93ac4b946c220735e32ad81068c822dbf1b61b39376a"
+    },
+    {
+      "path": "server/retention/csmExportJsonSchema.ts",
+      "sha256": "10c79e2c553f4bb3f4badfeb690e7ca63db2df3eaaef37eb0d683560f54ef1fd"
+    },
+    {
+      "path": "server/retention/csmExport.test.ts",
+      "sha256": "aba3820e3c57fc393345f28e77ca10b7cd5c842b905306756fc7e44f10fa019d"
+    },
+    {
+      "path": "server/retention/csmExportSchema.test.ts",
+      "sha256": "6e849fab501d4cc6e46c2d53724eb6015c563d89c8ca79df028385a0b34c1534"
+    },
+    {
+      "path": "server/_core/env.ts",
+      "sha256": "41423f888539c88e83a514813ee51242cc4bb2fcaeb36b87957e6dad16f926d2"
+    },
+    {
+      "path": "server/_core/index.ts",
+      "sha256": "06daf4b33316eb004adb21d7ab5112c41319e6df293af30c8be6aa1217377558"
+    },
+    {
+      "path": "vite.config.ts",
+      "sha256": "342be2689d9668e73adbe24393343d2cde854d900804733ea23685edb8c42086"
+    },
+    {
+      "path": "client/public/__manus__/debug-collector.js",
+      "sha256": "72fd23d3105789d23d32bf2106527521555cabb939fc37c63b9fe0f6e5c342ae"
+    },
+    {
+      "path": "ops/write-csm-feed-docs.ts",
+      "sha256": "f8fec3462b244e9dda3dbac835e81e764b478b5e840fcf98fd18613bd8481cd4"
+    },
+    {
+      "path": "ops/validate-csm-feed-schema.py",
+      "sha256": "a6ed5e95c08303f82d5be7a7e0242bf7212804d3158f50331fef6381cca9e813"
+    }
+  ],
+  "originalFeedTestsPassed": 79,
+  "schemaRuntimeTestsPassed": 92,
+  "allTestsPassed": 434,
+  "testFilesPassed": 28,
+  "independentSchemaCasesPassed": 116,
+  "liveDatabaseExecutionTested": false,
+  "liveGrokConnectivityTested": false,
+  "liveReleasedCommit": "2f5411d0da863708c8e82c0601686cbda2b6a1ed",
+  "releaseVerifiedAt": "2026-11-09T12:45:56.118928+00:00"
+}

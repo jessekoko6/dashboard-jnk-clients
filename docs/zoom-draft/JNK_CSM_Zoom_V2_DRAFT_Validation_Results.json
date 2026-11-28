@@ -1,0 +1,2547 @@
+{
+  "notice": "DRAFT — NOT IMPLEMENTED — NOT DEPLOYED",
+  "scope": "Offline draft contract generation and fictional fixture validation ONLY. These are NOT production tests.",
+  "futureUndeployedRoute": "GET /api/exports/csm/v2/clients",
+  "routeIsLive": false,
+  "liveImplementationChanged": false,
+  "scoringChanged": false,
+  "thresholdsApproved": false,
+  "integrationsChanged": false,
+  "jobsChanged": false,
+  "permissionsChanged": false,
+  "providerCallsMade": false,
+  "projectRuntimeFilesReadOrWritten": false,
+  "databaseQueried": false,
+  "environmentOrSecretsRead": false,
+  "ownerClarification": {
+    "groupCallsOfferedToAllActiveClients": true,
+    "cohortsRequired": false,
+    "liveAvailabilityMayBeLimited": true,
+    "inferDisengagementFromAvailability": false,
+    "approvedMeetingIdsAvailable": false,
+    "approvedTimezoneAvailable": false,
+    "fieldSetExpandedForClarification": false,
+    "note": "Missing meeting IDs/timezone are unresolved future setup inputs, not fetched or configured. Any confirmed counts in this fictional fixture assume hypothetical verified eligible instances only."
+  },
+  "schemaVersion": 2,
+  "fictionalGeneratedAt": "2026-11-10T12:00:00Z",
+  "calculatedWindowStart": "2026-10-13T12:00:00Z",
+  "baselineInputs": [
+    {
+      "path": "/home/ubuntu/deliverables/JNK_CSM_Feed_Schema.json",
+      "sha256Before": "cf6d13718bf9c4c02e448445a1394484932b724242cd9b3bc054930a13798106",
+      "sha256After": "cf6d13718bf9c4c02e448445a1394484932b724242cd9b3bc054930a13798106",
+      "unchanged": true
+    },
+    {
+      "path": "/home/ubuntu/deliverables/JNK_CSM_Feed_Fictional_Example.json",
+      "sha256Before": "7d90a9a74e8c246ae0912f94136a2cfb00414f6378962e2897e690b45e300209",
+      "sha256After": "7d90a9a74e8c246ae0912f94136a2cfb00414f6378962e2897e690b45e300209",
+      "unchanged": true
+    }
+  ],
+  "artifacts": {
+    "schema": "/home/ubuntu/deliverables/JNK_CSM_Zoom_V2_DRAFT_Schema.json",
+    "fixture": "/home/ubuntu/deliverables/JNK_CSM_Zoom_V2_DRAFT_Fictional_Fixture.json",
+    "validationResults": "/home/ubuntu/deliverables/JNK_CSM_Zoom_V2_DRAFT_Validation_Results.json",
+    "generatorValidator": "/home/ubuntu/export-tools/draft_zoom_v2_contract.py"
+  },
+  "validationEngine": {
+    "engine": "jsonschema",
+    "version": "4.25.1",
+    "draft": "2020-12",
+    "formatCheckerEnabled": true,
+    "schemaMetaValidationPassed": true
+  },
+  "independentEngineInterpreter": "/home/ubuntu/csm-schema-validator/bin/python",
+  "supplementaryValidator": "Python standard library; deterministic offline age/window/count/ratio/null/candidate consistency checks",
+  "summary": {
+    "allPassed": true,
+    "caseTestCount": 80,
+    "caseTestsPassed": 80,
+    "caseTestsFailed": 0,
+    "expectedValidCaseCount": 19,
+    "expectedInvalidCaseCount": 61,
+    "jsonSchemaCaseEvaluations": 80,
+    "semanticCaseEvaluations": 80,
+    "schemaAcceptedCases": 31,
+    "schemaRejectedCases": 49,
+    "semanticAcceptedCases": 29,
+    "semanticRejectedCases": 51,
+    "combinedAcceptedCases": 19,
+    "combinedRejectedCases": 61,
+    "invariantCheckCount": 16,
+    "invariantChecksPassed": 16,
+    "invariantChecksFailed": 0,
+    "totalCountedTests": 96,
+    "totalPassed": 96,
+    "totalFailed": 0,
+    "countingRule": "One case test checks both layers against explicit expected results; each preservation invariant counts once. JSON Schema schema-meta validation is reported separately, not added to test count."
+  },
+  "sourceAgeArithmetic": [
+    {
+      "source": "ghl_roster",
+      "lastSuccessAt": "2026-11-10T11:45:00Z",
+      "ageSeconds": 900
+    },
+    {
+      "source": "ghl_surveys",
+      "lastSuccessAt": "2026-11-10T11:50:00Z",
+      "ageSeconds": 600
+    },
+    {
+      "source": "checkin_monitor",
+      "lastSuccessAt": "2026-11-10T11:50:00Z",
+      "ageSeconds": 600
+    },
+    {
+      "source": "trainerize",
+      "lastSuccessAt": null,
+      "ageSeconds": null
+    },
+    {
+      "source": "zoom",
+      "lastSuccessAt": "2026-11-10T11:40:00Z",
+      "ageSeconds": 1200
+    }
+  ],
+  "fictionalScenarios": [
+    {
+      "clientName": "Fictional Avery Half Attendance",
+      "overallTrafficLightUnchangedFromFictionalBaseline": "YELLOW",
+      "proposedTrafficLight": "GREEN",
+      "reasonCode": "ZOOM_AT_LEAST_HALF",
+      "callsOffered": 4,
+      "callsAttended": 2,
+      "callsWithReports": 4,
+      "attendanceShare": 0.5
+    },
+    {
+      "clientName": "Fictional Blake Below Half",
+      "overallTrafficLightUnchangedFromFictionalBaseline": "YELLOW",
+      "proposedTrafficLight": "YELLOW",
+      "reasonCode": "ZOOM_BELOW_HALF",
+      "callsOffered": 4,
+      "callsAttended": 1,
+      "callsWithReports": 4,
+      "attendanceShare": 0.25
+    },
+    {
+      "clientName": "Fictional Casey No Verified Attendance",
+      "overallTrafficLightUnchangedFromFictionalBaseline": "YELLOW",
+      "proposedTrafficLight": "YELLOW",
+      "reasonCode": "ZOOM_NO_VERIFIED_ATTENDANCE",
+      "callsOffered": 4,
+      "callsAttended": 0,
+      "callsWithReports": 4,
+      "attendanceShare": 0.0
+    },
+    {
+      "clientName": "Fictional Drew New Client Grace",
+      "overallTrafficLightUnchangedFromFictionalBaseline": null,
+      "proposedTrafficLight": null,
+      "reasonCode": "ZOOM_ONBOARDING_GRACE",
+      "callsOffered": 0,
+      "callsAttended": 0,
+      "callsWithReports": 0,
+      "attendanceShare": null
+    },
+    {
+      "clientName": "Fictional Emery Unmatched Identity",
+      "overallTrafficLightUnchangedFromFictionalBaseline": null,
+      "proposedTrafficLight": null,
+      "reasonCode": "ZOOM_IDENTITY_UNVERIFIED",
+      "callsOffered": 4,
+      "callsAttended": null,
+      "callsWithReports": 4,
+      "attendanceShare": null
+    },
+    {
+      "clientName": "Fictional Finley Partial Reports",
+      "overallTrafficLightUnchangedFromFictionalBaseline": "YELLOW",
+      "proposedTrafficLight": null,
+      "reasonCode": "ZOOM_REPORTS_INCOMPLETE",
+      "callsOffered": 4,
+      "callsAttended": 1,
+      "callsWithReports": 2,
+      "attendanceShare": null
+    },
+    {
+      "clientName": "Fictional Gray Recency Override",
+      "overallTrafficLightUnchangedFromFictionalBaseline": "YELLOW",
+      "proposedTrafficLight": "YELLOW",
+      "reasonCode": "ZOOM_LAST_TWO_MISSED",
+      "callsOffered": 6,
+      "callsAttended": 4,
+      "callsWithReports": 6,
+      "attendanceShare": 0.6666666666666666
+    }
+  ],
+  "contractDecisions": [
+    "Owner clarification: all client group calls are offered to all active clients; no cohorts or schema expansion. Some clients cannot attend particular live times. Attendance metrics and unapproved preview candidates must never be interpreted as disengagement or alter the existing overall assessment.",
+    "Four sources exactly in baseline order, or fifth zoom. Unknown/extra/duplicate/reordered entries are forbidden. Empty clients are valid in either mode.",
+    "Every row includes Zoom when source five is present, even source status or report coverage unknown; every row omits Zoom in four-source mode.",
+    "Eligible held instances exclude pre-enrollment, paused/ineligible periods and first 14-day onboarding grace. Known denominator retains every eligible held call even if a report is missing.",
+    "callsWithReports counts eligible instances with COMPLETE usable reports, not transport-success or merely partial report availability. Confirmed positives count distinct eligible instances.",
+    "PARTIAL attendance can be a confirmed positive lower bound, never a ratio or candidate. UNAVAILABLE/UNKNOWN attendance is null, not zero; unverified identity attendance is null, not zero.",
+    "Ratio only if identity VERIFIED, eligibility ELIGIBLE, full denominator known and positive, coverage COMPLETE, and report count equals offered. One eligible call may have a known ratio but candidate remains null.",
+    "Null-gate precedence: onboarding grace, identity unverified, eligibility unverified, reports incomplete/unavailable/unknown, no eligible calls, too few calls.",
+    "With sufficient verified/complete eligible data: zero confirmed attendance is YELLOW with ZOOM_NO_VERIFIED_ATTENDANCE; otherwise verified last-two misses are YELLOW before testing ratio, including at/above half. At/above half otherwise GREEN; positive below half YELLOW. No standalone RED.",
+    "A PARTIAL window can have a boolean last-two result only if two latest consecutive complete outcomes are verified, while share/candidate remain null. This aggregate contract cannot independently verify that evidence.",
+    "Preview colors are fictional unapproved thresholds only. scoringApplied=false, thresholdsApproved=false. Existing overall light/reason is independent and untouched; tests also accept a valid overall RED with a Zoom GREEN preview.",
+    "The existing base coverage object is copied verbatim. Its historical baseline run dates and the existing fictional base follow-up dates are intentionally retained, not fabricated as current runtime data."
+  ],
+  "validationLimits": [
+    "These tests validate offline generated examples and mutations, not production behavior or any endpoint.",
+    "Approved meeting IDs and timezone remain missing. No meeting selection, timezone policy, provider setup, or true eligible-call denominator has been verified. Hypothetical fixture values must not be used as actual client assessments.",
+    "No real clients, identities, enrollment dates, pause periods, held-call schedules, reports, or provider state were accessed. Actual email matching, eligible-instance selection, and verified consecutive outcomes cannot be proved from this privacy-minimized aggregate fixture.",
+    "Standard JSON Schema cannot compare two field values or calculate ratios/ages/windows; supplementary checks are mandatory for those rules.",
+    "Age arithmetic uses floor of elapsed seconds for fractional timestamps; fixed fixture timestamps use whole seconds. Ratio checks use absolute tolerance 1e-12.",
+    "No emails, raw Zoom IDs, names from Zoom, durations, content, recordings, or watch metadata are allowed inside the closed zoomAttendance object. Only explicitly fictional base client/coach display names are present.",
+    "No proposal implies deployment, approved scoring thresholds, new jobs, new permissions, changed integration setup, or a changed live v1 contract."
+  ],
+  "invariantChecks": [
+    {
+      "name": "v1_schema_constraints_structurally_identical_after_only_draft_extension_removed",
+      "passed": true
+    },
+    {
+      "name": "top_level_feed_property_names_unchanged",
+      "passed": true
+    },
+    {
+      "name": "base_four_source_schemas_unchanged",
+      "passed": true
+    },
+    {
+      "name": "base_coverage_schema_unchanged",
+      "passed": true
+    },
+    {
+      "name": "fixture_base_coverage_object_verbatim_unchanged",
+      "passed": true
+    },
+    {
+      "name": "fixed_generated_at",
+      "passed": true
+    },
+    {
+      "name": "all_fixture_client_names_explicitly_fictional",
+      "passed": true
+    },
+    {
+      "name": "fixture_contains_seven_clients",
+      "passed": true
+    },
+    {
+      "name": "client_1_base_assessment_snapshot_verbatim_preserved",
+      "passed": true
+    },
+    {
+      "name": "client_2_base_assessment_snapshot_verbatim_preserved",
+      "passed": true
+    },
+    {
+      "name": "client_3_base_assessment_snapshot_verbatim_preserved",
+      "passed": true
+    },
+    {
+      "name": "client_4_base_assessment_snapshot_verbatim_preserved",
+      "passed": true
+    },
+    {
+      "name": "client_5_base_assessment_snapshot_verbatim_preserved",
+      "passed": true
+    },
+    {
+      "name": "client_6_base_assessment_snapshot_verbatim_preserved",
+      "passed": true
+    },
+    {
+      "name": "client_7_base_assessment_snapshot_verbatim_preserved",
+      "passed": true
+    },
+    {
+      "name": "both_baseline_input_files_sha256_unchanged",
+      "passed": true
+    }
+  ],
+  "caseTests": [
+    {
+      "name": "fictional_baseline_v1_remains_valid",
+      "category": "baseline",
+      "schema": "v1",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": true,
+      "actualCombinedValid": true,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "draft_five_source_seven_client_fixture",
+      "category": "valid",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": true,
+      "actualCombinedValid": true,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "draft_four_sources_all_rows_omit_zoom",
+      "category": "valid",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": true,
+      "actualCombinedValid": true,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "base_projection_of_draft_preserves_v1_contract",
+      "category": "baseline",
+      "schema": "v1",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": true,
+      "actualCombinedValid": true,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "empty_clients_4_sources_allowed",
+      "category": "valid",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": true,
+      "actualCombinedValid": true,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "empty_clients_5_sources_allowed",
+      "category": "valid",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": true,
+      "actualCombinedValid": true,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "eligibility_unverified_null_denominator",
+      "category": "valid",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": true,
+      "actualCombinedValid": true,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "unavailable_reports_null_not_zero",
+      "category": "valid",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": true,
+      "actualCombinedValid": true,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "unknown_reports_null_not_zero",
+      "category": "valid",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": true,
+      "actualCombinedValid": true,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "no_eligible_calls_null_candidate",
+      "category": "valid",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": true,
+      "actualCombinedValid": true,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "one_eligible_call_known_ratio_null_candidate",
+      "category": "valid",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": true,
+      "actualCombinedValid": true,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "above_half_green_without_verified_recency",
+      "category": "valid",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": true,
+      "actualCombinedValid": true,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "all_calls_attended_green",
+      "category": "valid",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": true,
+      "actualCombinedValid": true,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "partial_reports_known_last_two_still_null_candidate",
+      "category": "valid",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": true,
+      "actualCombinedValid": true,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "partial_reports_zero_lower_bound_still_null_candidate",
+      "category": "valid",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": true,
+      "actualCombinedValid": true,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "identity_unverified_and_eligibility_unverified",
+      "category": "valid",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": true,
+      "actualCombinedValid": true,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "zoom_source_unknown_still_requires_every_row",
+      "category": "valid",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": true,
+      "actualCombinedValid": true,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "overall_red_independent_of_zoom_green",
+      "category": "valid",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": true,
+      "actualCombinedValid": true,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "overall_green_independent_of_zoom_green",
+      "category": "valid",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": true,
+      "actualCombinedValid": true,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "reject_five_sources_missing_one_row_zoom",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0",
+          "message": "'zoomAttendance' is a required property"
+        }
+      ],
+      "semanticErrorCount": 1,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        }
+      ]
+    },
+    {
+      "name": "reject_five_sources_missing_all_row_zoom",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 7,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0",
+          "message": "'zoomAttendance' is a required property"
+        },
+        {
+          "path": "/clients/1",
+          "message": "'zoomAttendance' is a required property"
+        },
+        {
+          "path": "/clients/2",
+          "message": "'zoomAttendance' is a required property"
+        },
+        {
+          "path": "/clients/3",
+          "message": "'zoomAttendance' is a required property"
+        }
+      ],
+      "semanticErrorCount": 7,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/1/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/2/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/3/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/4/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/5/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/6/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        }
+      ]
+    },
+    {
+      "name": "reject_four_sources_with_row_zoom",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 7,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0",
+          "message": "{'clientId': 'fictional-zoom-draft-client-001', 'clientName': 'Fictional Avery Half Attendance', 'assignedCoach': {'id': 'example-coach-001', 'name': 'Fictional Coach', 'source': 'GHL_CONTACT_OWNER'}, 'trafficLight': 'YELLOW', 'riskReason': {'code': 'REPEATED_SCHEDULED_MISSES', 'text': 'Repeated scheduled check-ins missed.'}, 'followUpDate': '2026-11-09T15:00:00Z', 'sourceFreshness': {'rosterImportedAt': '2026-11-07T11:45:00Z', 'caseUpdatedAt': '2026-11-07T11:50:00Z'}, 'zoomAttendance': {'windowStart': '2026-10-13T12:00:00Z', 'windowEnd': '2026-11-10T12:00:00Z', 'callsOffered': 4, 'callsAttended': 2, 'callsWithReports': 4, 'attendanceShare': 0.5, 'missedLastTwoCalls': False, 'identityStatus': 'VERIFIED', 'coverageStatus': 'COMPLETE', 'eligibilityStatus': 'ELIGIBLE', 'lastSuccessfulSyncAt': '2026-11-10T11:40:00Z', 'scoringApplied': False, 'thresholdsApproved': False, 'proposedTrafficLight': 'GREEN', 'reasonCode': 'ZOOM_AT_LEAST_HALF'}} should not be valid under {'required': ['zoomAttendance']}"
+        },
+        {
+          "path": "/clients/1",
+          "message": "{'clientId': 'fictional-zoom-draft-client-002', 'clientName': 'Fictional Blake Below Half', 'assignedCoach': {'id': 'example-coach-001', 'name': 'Fictional Coach', 'source': 'GHL_CONTACT_OWNER'}, 'trafficLight': 'YELLOW', 'riskReason': {'code': 'REPEATED_SCHEDULED_MISSES', 'text': 'Repeated scheduled check-ins missed.'}, 'followUpDate': '2026-11-09T15:00:00Z', 'sourceFreshness': {'rosterImportedAt': '2026-11-07T11:45:00Z', 'caseUpdatedAt': '2026-11-07T11:50:00Z'}, 'zoomAttendance': {'windowStart': '2026-10-13T12:00:00Z', 'windowEnd': '2026-11-10T12:00:00Z', 'callsOffered': 4, 'callsAttended': 1, 'callsWithReports': 4, 'attendanceShare': 0.25, 'missedLastTwoCalls': False, 'identityStatus': 'VERIFIED', 'coverageStatus': 'COMPLETE', 'eligibilityStatus': 'ELIGIBLE', 'lastSuccessfulSyncAt': '2026-11-10T11:40:00Z', 'scoringApplied': False, 'thresholdsApproved': False, 'proposedTrafficLight': 'YELLOW', 'reasonCode': 'ZOOM_BELOW_HALF'}} should not be valid under {'required': ['zoomAttendance']}"
+        },
+        {
+          "path": "/clients/2",
+          "message": "{'clientId': 'fictional-zoom-draft-client-003', 'clientName': 'Fictional Casey No Verified Attendance', 'assignedCoach': {'id': 'example-coach-001', 'name': 'Fictional Coach', 'source': 'GHL_CONTACT_OWNER'}, 'trafficLight': 'YELLOW', 'riskReason': {'code': 'REPEATED_SCHEDULED_MISSES', 'text': 'Repeated scheduled check-ins missed.'}, 'followUpDate': '2026-11-09T15:00:00Z', 'sourceFreshness': {'rosterImportedAt': '2026-11-07T11:45:00Z', 'caseUpdatedAt': '2026-11-07T11:50:00Z'}, 'zoomAttendance': {'windowStart': '2026-10-13T12:00:00Z', 'windowEnd': '2026-11-10T12:00:00Z', 'callsOffered': 4, 'callsAttended': 0, 'callsWithReports': 4, 'attendanceShare': 0.0, 'missedLastTwoCalls': True, 'identityStatus': 'VERIFIED', 'coverageStatus': 'COMPLETE', 'eligibilityStatus': 'ELIGIBLE', 'lastSuccessfulSyncAt': '2026-11-10T11:40:00Z', 'scoringApplied': False, 'thresholdsApproved': False, 'proposedTrafficLight': 'YELLOW', 'reasonCode': 'ZOOM_NO_VERIFIED_ATTENDANCE'}} should not be valid under {'required': ['zoomAttendance']}"
+        },
+        {
+          "path": "/clients/3",
+          "message": "{'clientId': 'fictional-zoom-draft-client-004', 'clientName': 'Fictional Drew New Client Grace', 'assignedCoach': {'id': None, 'name': None, 'source': 'UNASSIGNED'}, 'trafficLight': None, 'riskReason': None, 'followUpDate': None, 'sourceFreshness': {'rosterImportedAt': '2026-11-07T11:45:00Z', 'caseUpdatedAt': None}, 'zoomAttendance': {'windowStart': '2026-10-13T12:00:00Z', 'windowEnd': '2026-11-10T12:00:00Z', 'callsOffered': 0, 'callsAttended': 0, 'callsWithReports': 0, 'attendanceShare': None, 'missedLastTwoCalls': None, 'identityStatus': 'VERIFIED', 'coverageStatus': 'COMPLETE', 'eligibilityStatus': 'ONBOARDING_GRACE', 'lastSuccessfulSyncAt': '2026-11-10T11:40:00Z', 'scoringApplied': False, 'thresholdsApproved': False, 'proposedTrafficLight': None, 'reasonCode': 'ZOOM_ONBOARDING_GRACE'}} should not be valid under {'required': ['zoomAttendance']}"
+        }
+      ],
+      "semanticErrorCount": 7,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/1/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/2/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/3/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/4/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/5/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/6/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        }
+      ]
+    },
+    {
+      "name": "reject_unknown_source",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/sources/4/source",
+          "message": "'zoom' was expected"
+        }
+      ],
+      "semanticErrorCount": 8,
+      "semanticErrors": [
+        {
+          "path": "/sources",
+          "message": "Sources must exactly match the closed ordered base-four or optional-fifth-zoom contract."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/1/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/2/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/3/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/4/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/5/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/6/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        }
+      ]
+    },
+    {
+      "name": "reject_sixth_extra_source",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 2,
+      "schemaErrorsSample": [
+        {
+          "path": "/sources",
+          "message": "Expected at most 5 items but found 1 extra: {'source': 'zoom', 'status': 'healthy', 'lastSuccessAt': '2026-11-10T11:40:00Z', 'ageSeconds': 1200}"
+        },
+        {
+          "path": "/sources",
+          "message": "[{'source': 'ghl_roster', 'status': 'healthy', 'lastSuccessAt': '2026-11-10T11:45:00Z', 'ageSeconds': 900}, {'source': 'ghl_surveys', 'status': 'healthy', 'lastSuccessAt': '2026-11-10T11:50:00Z', 'ageSeconds': 600}, {'source': 'checkin_monitor', 'status': 'healthy', 'lastSuccessAt': '2026-11-10T11:50:00Z', 'ageSeconds': 600}, {'source': 'trainerize', 'status': 'unknown', 'lastSuccessAt': None, 'ageSeconds': None}, {'source': 'zoom', 'status': 'healthy', 'lastSuccessAt': '2026-11-10T11:40:00Z', 'ageSeconds': 1200}, {'source': 'zoom', 'status': 'healthy', 'lastSuccessAt': '2026-11-10T11:40:00Z', 'ageSeconds': 1200}] is too long"
+        }
+      ],
+      "semanticErrorCount": 8,
+      "semanticErrors": [
+        {
+          "path": "/sources",
+          "message": "Sources must exactly match the closed ordered base-four or optional-fifth-zoom contract."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/1/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/2/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/3/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/4/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/5/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/6/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        }
+      ]
+    },
+    {
+      "name": "reject_duplicate_base_source",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/sources/1/source",
+          "message": "'ghl_surveys' was expected"
+        }
+      ],
+      "semanticErrorCount": 8,
+      "semanticErrors": [
+        {
+          "path": "/sources",
+          "message": "Sources must exactly match the closed ordered base-four or optional-fifth-zoom contract."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/1/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/2/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/3/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/4/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/5/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/6/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        }
+      ]
+    },
+    {
+      "name": "reject_duplicate_zoom_replacing_fourth",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/sources/3/source",
+          "message": "'trainerize' was expected"
+        }
+      ],
+      "semanticErrorCount": 8,
+      "semanticErrors": [
+        {
+          "path": "/sources",
+          "message": "Sources must exactly match the closed ordered base-four or optional-fifth-zoom contract."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/1/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/2/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/3/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/4/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/5/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/6/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        }
+      ]
+    },
+    {
+      "name": "reject_reordered_base_sources",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 2,
+      "schemaErrorsSample": [
+        {
+          "path": "/sources/0/source",
+          "message": "'ghl_roster' was expected"
+        },
+        {
+          "path": "/sources/1/source",
+          "message": "'ghl_surveys' was expected"
+        }
+      ],
+      "semanticErrorCount": 8,
+      "semanticErrors": [
+        {
+          "path": "/sources",
+          "message": "Sources must exactly match the closed ordered base-four or optional-fifth-zoom contract."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/1/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/2/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/3/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/4/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/5/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/6/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        }
+      ]
+    },
+    {
+      "name": "reject_zoom_not_fifth",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 2,
+      "schemaErrorsSample": [
+        {
+          "path": "/sources/3/source",
+          "message": "'trainerize' was expected"
+        },
+        {
+          "path": "/sources/4/source",
+          "message": "'zoom' was expected"
+        }
+      ],
+      "semanticErrorCount": 8,
+      "semanticErrors": [
+        {
+          "path": "/sources",
+          "message": "Sources must exactly match the closed ordered base-four or optional-fifth-zoom contract."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/1/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/2/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/3/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/4/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/5/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/6/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        }
+      ]
+    },
+    {
+      "name": "reject_three_sources",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 8,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0",
+          "message": "{'clientId': 'fictional-zoom-draft-client-001', 'clientName': 'Fictional Avery Half Attendance', 'assignedCoach': {'id': 'example-coach-001', 'name': 'Fictional Coach', 'source': 'GHL_CONTACT_OWNER'}, 'trafficLight': 'YELLOW', 'riskReason': {'code': 'REPEATED_SCHEDULED_MISSES', 'text': 'Repeated scheduled check-ins missed.'}, 'followUpDate': '2026-11-09T15:00:00Z', 'sourceFreshness': {'rosterImportedAt': '2026-11-07T11:45:00Z', 'caseUpdatedAt': '2026-11-07T11:50:00Z'}, 'zoomAttendance': {'windowStart': '2026-10-13T12:00:00Z', 'windowEnd': '2026-11-10T12:00:00Z', 'callsOffered': 4, 'callsAttended': 2, 'callsWithReports': 4, 'attendanceShare': 0.5, 'missedLastTwoCalls': False, 'identityStatus': 'VERIFIED', 'coverageStatus': 'COMPLETE', 'eligibilityStatus': 'ELIGIBLE', 'lastSuccessfulSyncAt': '2026-11-10T11:40:00Z', 'scoringApplied': False, 'thresholdsApproved': False, 'proposedTrafficLight': 'GREEN', 'reasonCode': 'ZOOM_AT_LEAST_HALF'}} should not be valid under {'required': ['zoomAttendance']}"
+        },
+        {
+          "path": "/clients/1",
+          "message": "{'clientId': 'fictional-zoom-draft-client-002', 'clientName': 'Fictional Blake Below Half', 'assignedCoach': {'id': 'example-coach-001', 'name': 'Fictional Coach', 'source': 'GHL_CONTACT_OWNER'}, 'trafficLight': 'YELLOW', 'riskReason': {'code': 'REPEATED_SCHEDULED_MISSES', 'text': 'Repeated scheduled check-ins missed.'}, 'followUpDate': '2026-11-09T15:00:00Z', 'sourceFreshness': {'rosterImportedAt': '2026-11-07T11:45:00Z', 'caseUpdatedAt': '2026-11-07T11:50:00Z'}, 'zoomAttendance': {'windowStart': '2026-10-13T12:00:00Z', 'windowEnd': '2026-11-10T12:00:00Z', 'callsOffered': 4, 'callsAttended': 1, 'callsWithReports': 4, 'attendanceShare': 0.25, 'missedLastTwoCalls': False, 'identityStatus': 'VERIFIED', 'coverageStatus': 'COMPLETE', 'eligibilityStatus': 'ELIGIBLE', 'lastSuccessfulSyncAt': '2026-11-10T11:40:00Z', 'scoringApplied': False, 'thresholdsApproved': False, 'proposedTrafficLight': 'YELLOW', 'reasonCode': 'ZOOM_BELOW_HALF'}} should not be valid under {'required': ['zoomAttendance']}"
+        },
+        {
+          "path": "/clients/2",
+          "message": "{'clientId': 'fictional-zoom-draft-client-003', 'clientName': 'Fictional Casey No Verified Attendance', 'assignedCoach': {'id': 'example-coach-001', 'name': 'Fictional Coach', 'source': 'GHL_CONTACT_OWNER'}, 'trafficLight': 'YELLOW', 'riskReason': {'code': 'REPEATED_SCHEDULED_MISSES', 'text': 'Repeated scheduled check-ins missed.'}, 'followUpDate': '2026-11-09T15:00:00Z', 'sourceFreshness': {'rosterImportedAt': '2026-11-07T11:45:00Z', 'caseUpdatedAt': '2026-11-07T11:50:00Z'}, 'zoomAttendance': {'windowStart': '2026-10-13T12:00:00Z', 'windowEnd': '2026-11-10T12:00:00Z', 'callsOffered': 4, 'callsAttended': 0, 'callsWithReports': 4, 'attendanceShare': 0.0, 'missedLastTwoCalls': True, 'identityStatus': 'VERIFIED', 'coverageStatus': 'COMPLETE', 'eligibilityStatus': 'ELIGIBLE', 'lastSuccessfulSyncAt': '2026-11-10T11:40:00Z', 'scoringApplied': False, 'thresholdsApproved': False, 'proposedTrafficLight': 'YELLOW', 'reasonCode': 'ZOOM_NO_VERIFIED_ATTENDANCE'}} should not be valid under {'required': ['zoomAttendance']}"
+        },
+        {
+          "path": "/clients/3",
+          "message": "{'clientId': 'fictional-zoom-draft-client-004', 'clientName': 'Fictional Drew New Client Grace', 'assignedCoach': {'id': None, 'name': None, 'source': 'UNASSIGNED'}, 'trafficLight': None, 'riskReason': None, 'followUpDate': None, 'sourceFreshness': {'rosterImportedAt': '2026-11-07T11:45:00Z', 'caseUpdatedAt': None}, 'zoomAttendance': {'windowStart': '2026-10-13T12:00:00Z', 'windowEnd': '2026-11-10T12:00:00Z', 'callsOffered': 0, 'callsAttended': 0, 'callsWithReports': 0, 'attendanceShare': None, 'missedLastTwoCalls': None, 'identityStatus': 'VERIFIED', 'coverageStatus': 'COMPLETE', 'eligibilityStatus': 'ONBOARDING_GRACE', 'lastSuccessfulSyncAt': '2026-11-10T11:40:00Z', 'scoringApplied': False, 'thresholdsApproved': False, 'proposedTrafficLight': None, 'reasonCode': 'ZOOM_ONBOARDING_GRACE'}} should not be valid under {'required': ['zoomAttendance']}"
+        }
+      ],
+      "semanticErrorCount": 8,
+      "semanticErrors": [
+        {
+          "path": "/sources",
+          "message": "Sources must exactly match the closed ordered base-four or optional-fifth-zoom contract."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/1/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/2/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/3/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/4/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/5/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        },
+        {
+          "path": "/clients/6/zoomAttendance",
+          "message": "Every row must include Zoom exactly when source five is zoom, even if unknown."
+        }
+      ]
+    },
+    {
+      "name": "reject_invalid_code_color_zoom_at_least_half",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance/proposedTrafficLight",
+          "message": "'GREEN' was expected"
+        }
+      ],
+      "semanticErrorCount": 2,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Invalid closed reason code / preview color pair; standalone RED is forbidden."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Candidate must follow draft null gates and zero/recency/ratio precedence: expected GREEN / ZOOM_AT_LEAST_HALF."
+        }
+      ]
+    },
+    {
+      "name": "reject_invalid_code_color_zoom_below_half",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance/proposedTrafficLight",
+          "message": "'YELLOW' was expected"
+        }
+      ],
+      "semanticErrorCount": 2,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Invalid closed reason code / preview color pair; standalone RED is forbidden."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Candidate must follow draft null gates and zero/recency/ratio precedence: expected YELLOW / ZOOM_BELOW_HALF."
+        }
+      ]
+    },
+    {
+      "name": "reject_invalid_code_color_zoom_last_two_missed",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance/proposedTrafficLight",
+          "message": "'YELLOW' was expected"
+        }
+      ],
+      "semanticErrorCount": 2,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Invalid closed reason code / preview color pair; standalone RED is forbidden."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Candidate must follow draft null gates and zero/recency/ratio precedence: expected YELLOW / ZOOM_LAST_TWO_MISSED."
+        }
+      ]
+    },
+    {
+      "name": "reject_invalid_code_color_zoom_no_verified_attendance",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance/proposedTrafficLight",
+          "message": "'YELLOW' was expected"
+        }
+      ],
+      "semanticErrorCount": 2,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Invalid closed reason code / preview color pair; standalone RED is forbidden."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Candidate must follow draft null gates and zero/recency/ratio precedence: expected YELLOW / ZOOM_NO_VERIFIED_ATTENDANCE."
+        }
+      ]
+    },
+    {
+      "name": "reject_invalid_code_color_zoom_onboarding_grace",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance/proposedTrafficLight",
+          "message": "None was expected"
+        }
+      ],
+      "semanticErrorCount": 3,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Onboarding grace cannot produce a share, last-two result, or candidate."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Invalid closed reason code / preview color pair; standalone RED is forbidden."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Candidate must follow draft null gates and zero/recency/ratio precedence: expected None / ZOOM_ONBOARDING_GRACE."
+        }
+      ]
+    },
+    {
+      "name": "reject_invalid_code_color_zoom_identity_unverified",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance/proposedTrafficLight",
+          "message": "None was expected"
+        }
+      ],
+      "semanticErrorCount": 2,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Invalid closed reason code / preview color pair; standalone RED is forbidden."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Candidate must follow draft null gates and zero/recency/ratio precedence: expected None / ZOOM_IDENTITY_UNVERIFIED."
+        }
+      ]
+    },
+    {
+      "name": "reject_invalid_code_color_zoom_eligibility_unverified",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 2,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance/proposedTrafficLight",
+          "message": "'YELLOW' is not of type 'null'"
+        },
+        {
+          "path": "/clients/0/zoomAttendance/proposedTrafficLight",
+          "message": "None was expected"
+        }
+      ],
+      "semanticErrorCount": 3,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Incomplete/unavailable/unknown coverage requires null share and null candidate; retain all offered calls."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Invalid closed reason code / preview color pair; standalone RED is forbidden."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Candidate must follow draft null gates and zero/recency/ratio precedence: expected None / ZOOM_ELIGIBILITY_UNVERIFIED."
+        }
+      ]
+    },
+    {
+      "name": "reject_invalid_code_color_zoom_reports_incomplete",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 2,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance/proposedTrafficLight",
+          "message": "'YELLOW' is not of type 'null'"
+        },
+        {
+          "path": "/clients/0/zoomAttendance/proposedTrafficLight",
+          "message": "None was expected"
+        }
+      ],
+      "semanticErrorCount": 3,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Incomplete/unavailable/unknown coverage requires null share and null candidate; retain all offered calls."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Invalid closed reason code / preview color pair; standalone RED is forbidden."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Candidate must follow draft null gates and zero/recency/ratio precedence: expected None / ZOOM_REPORTS_INCOMPLETE."
+        }
+      ]
+    },
+    {
+      "name": "reject_invalid_code_color_zoom_no_eligible_calls",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance/proposedTrafficLight",
+          "message": "None was expected"
+        }
+      ],
+      "semanticErrorCount": 2,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Invalid closed reason code / preview color pair; standalone RED is forbidden."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Candidate must follow draft null gates and zero/recency/ratio precedence: expected None / ZOOM_NO_ELIGIBLE_CALLS."
+        }
+      ]
+    },
+    {
+      "name": "reject_invalid_code_color_zoom_too_few_calls",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance/proposedTrafficLight",
+          "message": "None was expected"
+        }
+      ],
+      "semanticErrorCount": 2,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Invalid closed reason code / preview color pair; standalone RED is forbidden."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Candidate must follow draft null gates and zero/recency/ratio precedence: expected None / ZOOM_TOO_FEW_CALLS."
+        }
+      ]
+    },
+    {
+      "name": "reject_standalone_red",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 2,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance/proposedTrafficLight",
+          "message": "'GREEN' was expected"
+        },
+        {
+          "path": "/clients/0/zoomAttendance/proposedTrafficLight",
+          "message": "'RED' is not valid under any of the given schemas"
+        }
+      ],
+      "semanticErrorCount": 2,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Invalid closed reason code / preview color pair; standalone RED is forbidden."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Candidate must follow draft null gates and zero/recency/ratio precedence: expected GREEN / ZOOM_AT_LEAST_HALF."
+        }
+      ]
+    },
+    {
+      "name": "reject_unknown_reason_code",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance/reasonCode",
+          "message": "'ZOOM_UNKNOWN' is not one of ['ZOOM_AT_LEAST_HALF', 'ZOOM_BELOW_HALF', 'ZOOM_LAST_TWO_MISSED', 'ZOOM_NO_VERIFIED_ATTENDANCE', 'ZOOM_ONBOARDING_GRACE', 'ZOOM_IDENTITY_UNVERIFIED', 'ZOOM_ELIGIBILITY_UNVERIFIED', 'ZOOM_REPORTS_INCOMPLETE', 'ZOOM_NO_ELIGIBLE_CALLS', 'ZOOM_TOO_FEW_CALLS']"
+        }
+      ],
+      "semanticErrorCount": 2,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Invalid closed reason code / preview color pair; standalone RED is forbidden."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Candidate must follow draft null gates and zero/recency/ratio precedence: expected GREEN / ZOOM_AT_LEAST_HALF."
+        }
+      ]
+    },
+    {
+      "name": "reject_identity_unverified_zero_attendance",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance/callsAttended",
+          "message": "0 is not of type 'null'"
+        }
+      ],
+      "semanticErrorCount": 1,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Unverified identity needs unknown attendance/ratio/last-two, never an artificial zero."
+        }
+      ]
+    },
+    {
+      "name": "reject_partial_coverage_numeric_ratio",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 2,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance/attendanceShare",
+          "message": "0.5 is not of type 'null'"
+        },
+        {
+          "path": "/clients/0/zoomAttendance/coverageStatus",
+          "message": "'COMPLETE' was expected"
+        }
+      ],
+      "semanticErrorCount": 2,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Incomplete/unavailable/unknown coverage requires null share and null candidate; retain all offered calls."
+        },
+        {
+          "path": "/clients/0/zoomAttendance/attendanceShare",
+          "message": "Unknown, incomplete, ineligible, unverified, or zero denominators require a null ratio."
+        }
+      ]
+    },
+    {
+      "name": "reject_unavailable_reports_zero_attendance",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance/callsAttended",
+          "message": "0 is not of type 'null'"
+        }
+      ],
+      "semanticErrorCount": 1,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Unavailable/unknown reports need null attendance and null last-two, not zero misses."
+        }
+      ]
+    },
+    {
+      "name": "reject_eligibility_unverified_numeric_denominator",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance/callsOffered",
+          "message": "4 is not of type 'null'"
+        }
+      ],
+      "semanticErrorCount": 1,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Unverified eligibility needs a null offered denominator, ratio, and last-two result."
+        }
+      ]
+    },
+    {
+      "name": "reject_recency_override_as_green",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance/missedLastTwoCalls",
+          "message": "True is not one of [False, None]"
+        }
+      ],
+      "semanticErrorCount": 1,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Candidate must follow draft null gates and zero/recency/ratio precedence: expected YELLOW / ZOOM_LAST_TWO_MISSED."
+        }
+      ]
+    },
+    {
+      "name": "reject_half_as_below_half",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance/attendanceShare",
+          "message": "0.5 is greater than or equal to the maximum of 0.5"
+        }
+      ],
+      "semanticErrorCount": 1,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Candidate must follow draft null gates and zero/recency/ratio precedence: expected GREEN / ZOOM_AT_LEAST_HALF."
+        }
+      ]
+    },
+    {
+      "name": "reject_grace_candidate_green",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 8,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance/attendanceShare",
+          "message": "0.5 is not of type 'null'"
+        },
+        {
+          "path": "/clients/0/zoomAttendance/callsAttended",
+          "message": "2 is not one of [0, None]"
+        },
+        {
+          "path": "/clients/0/zoomAttendance/callsOffered",
+          "message": "0 was expected"
+        },
+        {
+          "path": "/clients/0/zoomAttendance/callsWithReports",
+          "message": "4 is not one of [0, None]"
+        }
+      ],
+      "semanticErrorCount": 5,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Grace excludes all calls from eligible counts."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Onboarding grace cannot produce a share, last-two result, or candidate."
+        },
+        {
+          "path": "/clients/0/zoomAttendance/attendanceShare",
+          "message": "Unknown, incomplete, ineligible, unverified, or zero denominators require a null ratio."
+        },
+        {
+          "path": "/clients/0/zoomAttendance/missedLastTwoCalls",
+          "message": "Known last-two requires verified identity/eligibility and at least two complete report instances."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Candidate must follow draft null gates and zero/recency/ratio precedence: expected None / ZOOM_ONBOARDING_GRACE."
+        }
+      ]
+    },
+    {
+      "name": "reject_scoring_applied_true",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance/scoringApplied",
+          "message": "False was expected"
+        }
+      ],
+      "semanticErrorCount": 1,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Draft scoringApplied and thresholdsApproved must remain false."
+        }
+      ]
+    },
+    {
+      "name": "reject_thresholds_approved_true",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance/thresholdsApproved",
+          "message": "False was expected"
+        }
+      ],
+      "semanticErrorCount": 1,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Draft scoringApplied and thresholdsApproved must remain false."
+        }
+      ]
+    },
+    {
+      "name": "reject_negative_call_count",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 2,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance/callsAttended",
+          "message": "-1 is less than the minimum of 1"
+        },
+        {
+          "path": "/clients/0/zoomAttendance/callsAttended",
+          "message": "-1 is not valid under any of the given schemas"
+        }
+      ],
+      "semanticErrorCount": 3,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance/callsAttended",
+          "message": "Known call counts must be nonnegative integers, not booleans."
+        },
+        {
+          "path": "/clients/0/zoomAttendance/attendanceShare",
+          "message": "Share must equal confirmed attended / full offered eligible denominator (absolute tolerance 1e-12)."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Candidate must follow draft null gates and zero/recency/ratio precedence: expected YELLOW / ZOOM_BELOW_HALF."
+        }
+      ]
+    },
+    {
+      "name": "reject_fractional_call_count",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 4,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance/callsAttended",
+          "message": "1.5 is not of type 'integer'"
+        },
+        {
+          "path": "/clients/0/zoomAttendance/callsAttended",
+          "message": "1.5 is not of type 'integer'"
+        },
+        {
+          "path": "/clients/0/zoomAttendance/callsAttended",
+          "message": "1.5 is not of type 'integer'"
+        },
+        {
+          "path": "/clients/0/zoomAttendance/callsAttended",
+          "message": "1.5 is not valid under any of the given schemas"
+        }
+      ],
+      "semanticErrorCount": 4,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance/callsAttended",
+          "message": "Known call counts must be nonnegative integers, not booleans."
+        },
+        {
+          "path": "/clients/0/zoomAttendance/callsAttended",
+          "message": "Complete reports plus verified identity require a known attended count."
+        },
+        {
+          "path": "/clients/0/zoomAttendance/attendanceShare",
+          "message": "Unknown, incomplete, ineligible, unverified, or zero denominators require a null ratio."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Cannot derive a valid draft candidate from the supplied aggregate inputs."
+        }
+      ]
+    },
+    {
+      "name": "reject_boolean_call_count",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 4,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance/callsAttended",
+          "message": "True is not of type 'integer'"
+        },
+        {
+          "path": "/clients/0/zoomAttendance/callsAttended",
+          "message": "True is not of type 'integer'"
+        },
+        {
+          "path": "/clients/0/zoomAttendance/callsAttended",
+          "message": "True is not of type 'integer'"
+        },
+        {
+          "path": "/clients/0/zoomAttendance/callsAttended",
+          "message": "True is not valid under any of the given schemas"
+        }
+      ],
+      "semanticErrorCount": 4,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance/callsAttended",
+          "message": "Known call counts must be nonnegative integers, not booleans."
+        },
+        {
+          "path": "/clients/0/zoomAttendance/callsAttended",
+          "message": "Complete reports plus verified identity require a known attended count."
+        },
+        {
+          "path": "/clients/0/zoomAttendance/attendanceShare",
+          "message": "Unknown, incomplete, ineligible, unverified, or zero denominators require a null ratio."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Cannot derive a valid draft candidate from the supplied aggregate inputs."
+        }
+      ]
+    },
+    {
+      "name": "reject_ratio_above_one",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 2,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance/attendanceShare",
+          "message": "1.5 is greater than the maximum of 1"
+        },
+        {
+          "path": "/clients/0/zoomAttendance/attendanceShare",
+          "message": "1.5 is not valid under any of the given schemas"
+        }
+      ],
+      "semanticErrorCount": 1,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance/attendanceShare",
+          "message": "Share must equal confirmed attended / full offered eligible denominator (absolute tolerance 1e-12)."
+        }
+      ]
+    },
+    {
+      "name": "reject_ratio_below_zero",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 2,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance/attendanceShare",
+          "message": "-0.1 is less than the minimum of 0.5"
+        },
+        {
+          "path": "/clients/0/zoomAttendance/attendanceShare",
+          "message": "-0.1 is not valid under any of the given schemas"
+        }
+      ],
+      "semanticErrorCount": 1,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance/attendanceShare",
+          "message": "Share must equal confirmed attended / full offered eligible denominator (absolute tolerance 1e-12)."
+        }
+      ]
+    },
+    {
+      "name": "reject_non_utc_window",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance/windowStart",
+          "message": "'2026-10-13T12:00:00+00:00' does not match '^(?:(?:\\\\d\\\\d[2468][048]|\\\\d\\\\d[13579][26]|\\\\d\\\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\\\d|30)|(?:02)-(?:0[1-9]|1\\\\d|2[0-8])))T(?:(?:[01]\\\\d|2[0-3]):[0-5]\\\\d(?::[0-5]\\\\d(?:\\\\.\\\\d+)?)?(?:Z))$'"
+        }
+      ],
+      "semanticErrorCount": 1,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Invalid UTC window or sync timestamp."
+        }
+      ]
+    },
+    {
+      "name": "reject_missing_required_zoom_field",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "'lastSuccessfulSyncAt' is a required property"
+        }
+      ],
+      "semanticErrorCount": 1,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Missing a required Zoom field."
+        }
+      ]
+    },
+    {
+      "name": "reject_extra_zoom_email_field",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Additional properties are not allowed ('email' was unexpected)"
+        }
+      ],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "reject_extra_zoom_raw_id_field",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Additional properties are not allowed ('rawZoomId' was unexpected)"
+        }
+      ],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "reject_extra_client_field",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0",
+          "message": "Additional properties are not allowed ('zoomRawData' was unexpected)"
+        }
+      ],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "reject_extra_source_field",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/sources/4",
+          "message": "Additional properties are not allowed ('rawMeetingId' was unexpected)"
+        }
+      ],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "reject_new_top_level_field",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/",
+          "message": "Additional properties are not allowed ('zoomCoverage' was unexpected)"
+        }
+      ],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "reject_base_overall_light_reason_mismatch",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0",
+          "message": "{'clientId': 'fictional-zoom-draft-client-001', 'clientName': 'Fictional Avery Half Attendance', 'assignedCoach': {'id': 'example-coach-001', 'name': 'Fictional Coach', 'source': 'GHL_CONTACT_OWNER'}, 'trafficLight': 'RED', 'riskReason': {'code': 'REPEATED_SCHEDULED_MISSES', 'text': 'Repeated scheduled check-ins missed.'}, 'followUpDate': '2026-11-09T15:00:00Z', 'sourceFreshness': {'rosterImportedAt': '2026-11-07T11:45:00Z', 'caseUpdatedAt': '2026-11-07T11:50:00Z'}, 'zoomAttendance': {'windowStart': '2026-10-13T12:00:00Z', 'windowEnd': '2026-11-10T12:00:00Z', 'callsOffered': 4, 'callsAttended': 2, 'callsWithReports': 4, 'attendanceShare': 0.5, 'missedLastTwoCalls': False, 'identityStatus': 'VERIFIED', 'coverageStatus': 'COMPLETE', 'eligibilityStatus': 'ELIGIBLE', 'lastSuccessfulSyncAt': '2026-11-10T11:40:00Z', 'scoringApplied': False, 'thresholdsApproved': False, 'proposedTrafficLight': 'GREEN', 'reasonCode': 'ZOOM_AT_LEAST_HALF'}} is not valid under any of the given schemas"
+        }
+      ],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "reject_base_risk_reason_text_change",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/0/riskReason",
+          "message": "{'code': 'REPEATED_SCHEDULED_MISSES', 'text': 'Zoom risk replaces base assessment'} is not valid under any of the given schemas"
+        }
+      ],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "reject_base_coverage_constraint_change",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/coverage/trainerize/activityInformationalOnly",
+          "message": "True was expected"
+        }
+      ],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "reject_base_null_assessment_date_change",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/3",
+          "message": "{'clientId': 'fictional-zoom-draft-client-004', 'clientName': 'Fictional Drew New Client Grace', 'assignedCoach': {'id': None, 'name': None, 'source': 'UNASSIGNED'}, 'trafficLight': None, 'riskReason': None, 'followUpDate': '2026-11-10T12:00:00Z', 'sourceFreshness': {'rosterImportedAt': '2026-11-07T11:45:00Z', 'caseUpdatedAt': None}, 'zoomAttendance': {'windowStart': '2026-10-13T12:00:00Z', 'windowEnd': '2026-11-10T12:00:00Z', 'callsOffered': 0, 'callsAttended': 0, 'callsWithReports': 0, 'attendanceShare': None, 'missedLastTwoCalls': None, 'identityStatus': 'VERIFIED', 'coverageStatus': 'COMPLETE', 'eligibilityStatus': 'ONBOARDING_GRACE', 'lastSuccessfulSyncAt': '2026-11-10T11:40:00Z', 'scoringApplied': False, 'thresholdsApproved': False, 'proposedTrafficLight': None, 'reasonCode': 'ZOOM_ONBOARDING_GRACE'}} is not valid under any of the given schemas"
+        }
+      ],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "reject_base_coach_consistency_change",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": true,
+      "actualSemanticValid": true,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/clients/3/assignedCoach",
+          "message": "{'id': 'fictional-invalid-coach', 'name': None, 'source': 'UNASSIGNED'} is not valid under any of the given schemas"
+        }
+      ],
+      "semanticErrorCount": 0,
+      "semanticErrors": []
+    },
+    {
+      "name": "reject_source_timestamp_age_null_mismatch",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": false,
+      "actualSchemaValid": false,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 1,
+      "schemaErrorsSample": [
+        {
+          "path": "/sources/4",
+          "message": "{'source': 'zoom', 'status': 'healthy', 'lastSuccessAt': '2026-11-10T11:40:00Z', 'ageSeconds': None} is not valid under any of the given schemas"
+        }
+      ],
+      "semanticErrorCount": 2,
+      "semanticErrors": [
+        {
+          "path": "/sources/4",
+          "message": "lastSuccessAt and ageSeconds must both be null or both known."
+        },
+        {
+          "path": "/sources/4/ageSeconds",
+          "message": "Age must equal floor((generatedAt - lastSuccessAt).total_seconds())."
+        }
+      ]
+    },
+    {
+      "name": "semantic_reject_wrong_ratio_with_valid_shape",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 1,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance/attendanceShare",
+          "message": "Share must equal confirmed attended / full offered eligible denominator (absolute tolerance 1e-12)."
+        }
+      ]
+    },
+    {
+      "name": "semantic_reject_report_count_above_denominator",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 3,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance/callsWithReports",
+          "message": "Reported eligible instances cannot exceed the full eligible denominator."
+        },
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Complete eligible report coverage requires a known full offered count and an equal complete-report count."
+        },
+        {
+          "path": "/clients/0/zoomAttendance/attendanceShare",
+          "message": "Unknown, incomplete, ineligible, unverified, or zero denominators require a null ratio."
+        }
+      ]
+    },
+    {
+      "name": "semantic_reject_attended_count_above_denominator",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 3,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance/callsAttended",
+          "message": "Confirmed attended instances cannot exceed offered eligible instances."
+        },
+        {
+          "path": "/clients/0/zoomAttendance/callsAttended",
+          "message": "Confirmed attendance cannot exceed instances with complete usable reports."
+        },
+        {
+          "path": "/clients/0/zoomAttendance/attendanceShare",
+          "message": "Share must equal confirmed attended / full offered eligible denominator (absolute tolerance 1e-12)."
+        }
+      ]
+    },
+    {
+      "name": "semantic_reject_complete_report_count_shortfall",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 2,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "Complete eligible report coverage requires a known full offered count and an equal complete-report count."
+        },
+        {
+          "path": "/clients/0/zoomAttendance/attendanceShare",
+          "message": "Unknown, incomplete, ineligible, unverified, or zero denominators require a null ratio."
+        }
+      ]
+    },
+    {
+      "name": "semantic_reject_last_two_misses_without_two_missed_outcomes",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 1,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance/missedLastTwoCalls",
+          "message": "True last-two misses require at least two complete reported non-attended outcomes."
+        }
+      ]
+    },
+    {
+      "name": "semantic_reject_wrong_window_start",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 1,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance/windowStart",
+          "message": "Window start must equal global generatedAt minus 28 days."
+        }
+      ]
+    },
+    {
+      "name": "semantic_reject_window_end_not_generated_at",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 1,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance/windowEnd",
+          "message": "Window end must equal global generatedAt."
+        }
+      ]
+    },
+    {
+      "name": "semantic_reject_future_sync",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 1,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance/lastSuccessfulSyncAt",
+          "message": "Last successful sync cannot be in the future."
+        }
+      ]
+    },
+    {
+      "name": "semantic_reject_wrong_source_age",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 1,
+      "semanticErrors": [
+        {
+          "path": "/sources/4/ageSeconds",
+          "message": "Age must equal floor((generatedAt - lastSuccessAt).total_seconds())."
+        }
+      ]
+    },
+    {
+      "name": "semantic_reject_future_source_success",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 2,
+      "semanticErrors": [
+        {
+          "path": "/sources/4/lastSuccessAt",
+          "message": "A source success cannot be later than generatedAt."
+        },
+        {
+          "path": "/sources/4/ageSeconds",
+          "message": "Age must equal floor((generatedAt - lastSuccessAt).total_seconds())."
+        }
+      ]
+    },
+    {
+      "name": "semantic_reject_partial_positives_above_report_count",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 1,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance/callsAttended",
+          "message": "Confirmed attendance cannot exceed instances with complete usable reports."
+        }
+      ]
+    },
+    {
+      "name": "semantic_reject_partial_claims_full_complete_report_count",
+      "category": "negative",
+      "schema": "v2",
+      "expectedSchemaValid": true,
+      "actualSchemaValid": true,
+      "expectedSemanticValid": false,
+      "actualSemanticValid": false,
+      "expectedCombinedValid": false,
+      "actualCombinedValid": false,
+      "passed": true,
+      "schemaErrorCount": 0,
+      "schemaErrorsSample": [],
+      "semanticErrorCount": 1,
+      "semanticErrors": [
+        {
+          "path": "/clients/0/zoomAttendance",
+          "message": "PARTIAL must not claim complete usable reports for every eligible call."
+        }
+      ]
+    }
+  ]
+}

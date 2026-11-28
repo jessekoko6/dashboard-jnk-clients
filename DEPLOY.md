@@ -43,7 +43,7 @@ Open the app service, then **Variables**. Add each row. Railway's MySQL plugin c
 | `GHL_CLIENT_TAG` | Optional. If set, only contacts with this exact tag are clients. | Leave blank to use the current rule: a contact is a client when they have a start date or a tag containing "client". |
 | `SCHEDULER_ENABLED` | Runs the five jobs inside the web service. | Leave as `true`. Set `false` only if you add a separate Railway cron service that calls the URLs below. |
 | `ACCOUNT_TIME_ZONE` | Clock used for the Wednesday check-in window. | `America/Chicago`. That matches the zap that is live today. Do not change it unless you also change the zap. |
-| `PORT` | Leave this alone on Railway. | Railway sets it. Locally it defaults to `4317`. |
+| `PORT` | Leave this alone on Railway. | Railway sets it. Locally it defaults to `3000`. |
 | `AUTH_DEV_LOGIN` | Local testing only. | Never set this on Railway. Production ignores it. |
 
 After the variables are saved, Railway redeploys. Wait until the deployment is green, then open `/api/health`.
@@ -53,9 +53,9 @@ The five jobs, and how often they run when `SCHEDULER_ENABLED` is true:
 | Job | How often | URL, if something else calls it |
 | --- | --- | --- |
 | GoHighLevel roster | Every 2 hours | `POST /api/scheduled/ghl-roster` |
-| Check-ins | Every 15 minutes | `POST /api/scheduled/check-ins` |
+| Check-ins | Every 15 minutes | `POST /api/scheduled/checkins` |
 | Retention reassessment | Every 30 minutes | `POST /api/scheduled/retention` |
-| Trainerize workouts | Every hour | `POST /api/scheduled/trainerize-activity` |
+| Trainerize workouts | Every hour | `POST /api/scheduled/trainerize` |
 | Trainerize messages | Every 5 minutes | `POST /api/scheduled/trainerize-messages` |
 
 They take a MySQL lock, so a second copy (a second server, or a cron hit while the in-process job is already going) skips instead of doing the work twice. A caller must send header `x-cron-secret` set to `CRON_SECRET`.
@@ -67,8 +67,8 @@ They take a MySQL lock, so a second copy (a second server, or a cron hit while t
 3. Go to **APIs & Services → OAuth consent screen**. Choose **External**. App name: `JNK Client Care`. Support email: your email. Add yourself as a test user if the app stays in testing. You only need the scopes Google adds for email and profile. You do not need a privacy-policy URL for a private coaching tool, but Google may ask for one later if you publish the consent screen.
 4. Go to **APIs & Services → Credentials → Create credentials → OAuth client ID**. Application type: **Web application**. Name: `JNK Client Care`.
 5. Under **Authorized redirect URIs**, add exactly:
-   `https://YOUR-DOMAIN/api/auth/google/callback`
-   For a laptop test also add `http://127.0.0.1:4317/api/auth/google/callback`.
+   `https://YOUR-DOMAIN/api/oauth/callback`
+   For a laptop test also add `http://127.0.0.1:3000/api/oauth/callback` (or whatever PORT you use). The sign-in button goes to `/api/auth/google`; Google sends the person back to `/api/oauth/callback`.
 6. Copy the client ID into `GOOGLE_CLIENT_ID` and the client secret into `GOOGLE_CLIENT_SECRET`.
 7. Set `APP_URL` to the same `https://YOUR-DOMAIN` with no path on the end.
 8. Redeploy, open the site, and click **Continue with Google** using `jessekoko6@gmail.com`. You should land on an empty roster. A different Google account should see "Not on the roster."
@@ -103,7 +103,8 @@ The workflow is named `ghl-missed-checkin-to-jnk-client-care`.
 
 1. Open it in Zapier.
 2. Find the dashboard address `https://jnkcare-kthpgain.manus.space`. Replace it with `https://YOUR-DOMAIN`. There are two paths and both must move:
-   - `POST /api/integrations/ghl/branch-missed` for a real miss
+   - `POST /api/integrations/ghl/events` for roster and check-in events
+   - `POST /api/integrations/ghl/branch-missed` for a missed check-in from the zap
    - `POST /api/integrations/ghl/verify` for the test call
 3. On that same request, add a header:
    - Name: `x-jnk-webhook-secret`

@@ -1,28 +1,14 @@
-# JNK Client Care
+# JNK Client Care — Retention Dashboard
 
-Retention desk for JNK coaching. Coaches sign in with Google, see who is slipping, and work the follow-ups. The roster comes from GoHighLevel. Workout activity and messages come from Trainerize. Missed weekly check-ins arrive from the existing Zapier branch.
+React / Express / tRPC / Drizzle starter, adapted from the Sandbox web-db-user template.
 
-## Run it locally
+- `pnpm dev`: development server; honors `PORT` (default 3000).
+- `pnpm build` / `pnpm start`: build and serve `dist/index.js` and `dist/public/`.
+- `pnpm db:migrate`: apply checked-in migrations. `pnpm db:push`: generate and apply new schema changes.
+- `pnpm check` / `pnpm test`: types and application tests.
 
-You need Node 22 and an empty MySQL database.
+Start with the Webdev skill's default-template guide. Platform login, storage, payments and service contracts live in its shared references; read the relevant capability before extending its helper.
 
-```bash
-npm install
-cp .env.example .env
-# create the database, then put its URL in DATABASE_URL
-npm run dev
-```
+`server/_core/publicConfig.ts` exposes only named public runtime values. Private keys stay server-side. The platform serves managed `/manus-storage/` assets; the application does not register a second proxy.
 
-The app listens on port 4317 unless `PORT` is set. On startup it applies `drizzle/` migrations and seeds `jessekoko6@gmail.com` as head coach.
-
-Outside production, set `AUTH_DEV_LOGIN=true` to sign in without Google. That switch is ignored when `NODE_ENV=production`.
-
-```bash
-npm test
-npm run build
-npm start
-```
-
-`GET /api/health` returns `{ "ok": true }` when the database is up.
-
-Deployment steps, every environment variable, and the cutover from the current host are in [DEPLOY.md](DEPLOY.md).
+Platform configuration is readable and editable through `webdev.config`. Default settings are initial values, not enforced constraints. The agent may modify the files, commands and configuration or follow the flexible guide for another stack.

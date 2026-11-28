@@ -1,0 +1,24 @@
+PUBLISHED AND VERIFIED — STILL DISABLED, NOT CONNECTED
+
+The Manus maintainer confirmed release 2f5411d0da863708c8e82c0601686cbda2b6a1ed on 9 November 2026. The public platform metadata reports this exact live SHA and publication time 2026-11-08T17:07:41.496689934Z. The feed's unauthenticated GET returns fixed HTTP 503 FEED_UNAVAILABLE with private/no-store protection and no client data; POST and OPTIONS are rejected with HTTP 405. No dedicated CSM key, activation, client-data read or Grok connection was performed. See JNK_CSM_Feed_Release_Confirmation.md and JNK_CSM_Disabled_Release_Verification.json.
+
+Use JNK_CSM_Feed_Documentation.md, JNK_CSM_Feed_Test_Confirmation.md, JNK_CSM_Feed_Schema.json and JNK_CSM_Feed_Fictional_Example.json to build and test my consumer OFFLINE. Do not claim the consumer is built/tested merely because the producer is released. Keep the website, scoring, database, integrations and existing jobs on Manus. Do not migrate, rebuild or modify the website. Older unpublished labels in the unchanged schema/offline result files refer to the build/test snapshot; the release confirmation is the current publication status.
+
+Use the tightened schema in this package. JNK_CSM_Feed_Schema_Test_Results.json records 116 independent offline cases. Schema requires exactly four sources in order ghl_roster, ghl_surveys, checkin_monitor, trainerize, with no omissions/additions/duplicates/reordering. It enforces the documented 12 permitted light/reason combinations out of 45: generic DASHBOARD_REVIEW only with a valid non-null stored light; null light only with null reason/follow-up/case timestamp. Non-null lights require non-null fixed reasons. Actual freshness arithmetic remains a runtime check.
+
+Deployed but disabled endpoint:
+GET https://jnkcare-kthpgain.manus.space/api/exports/csm/clients
+
+Publication approval is COMPLETE, so do not ask the owner to approve this same disabled release again. Next, build/test the consumer using fictional data and give the owner your test results. Wait for a separately approved protected-key setup and activation before accessing real results. Do not probe this endpoint for client data, schedule a routine, or use a different dashboard endpoint. No recurring fetching, alerts or further data processing/storage/sharing is approved by this package.
+
+After later approved setup and activation:
+- Use only the new dedicated JNK_CSM_EXPORT_READ_KEY entered through protected secret settings on both sides. Never request/display its value in chat, prompts, source, logs or screenshots. No Manus/GHL/Trainerize keys or staff login. New random base64url-style key, 43–128 letters/digits/_/-; no spaces or Bearer prefix in the stored key.
+- HTTPS server-to-server GET only; Authorization: Bearer header; no token in a URL, redirects with credentials or browser cookies. No alternative endpoint fallback.
+- Request limit=100 by default, maximum 200. Follow returned nextCursor until null, treat it as opaque/signed, detect repeats and deduplicate by internal clientId. Rotation invalidates cursors; failed pages mean an incomplete read. No atomic snapshot or cancellation inference from absence.
+- Respect per-instance limits (30 accepted reads/60 seconds, two concurrent). On 429 use Retry-After and bounded backoff. Missing/wrong credentials stop access; never switch to a staff login.
+- Validate the strict v1 schema and freshness semantics. Consume only active internal client ID/name, assigned coach/provenance, existing trafficLight, fixed safe riskReason, stored case followUpDate and documented freshness/coverage.
+- Preserve GREEN/YELLOW/RED/INSUFFICIENT DATA or null. Do not rescore or assume null means GREEN. RED details are intentionally hidden. FollowUpDate is not necessarily the next open task deadline or permission to send outreach.
+- generatedAt is not source sync time; stored healthy is not a freshness guarantee. Missing/error/partial coverage is not client wrongdoing. No invented history windows/coverage percentages. Respect weekly/anchored-biweekly rules and unknown monthly four-week phase.
+- Client JNK Tracker is the existing dated reference/baseline, not ongoing sync or replacement authority. Do not read the sheet yourself.
+
+Exclude private messages, survey answers, notes, drafts, restricted reports, contact details and raw source IDs. Keep identifiable results private and raw bodies out of logs/chat history. No outreach, program/payment/membership changes, source updates or new scheduling. I manually review summaries. No real credential is included in this package.

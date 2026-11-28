@@ -1,0 +1,44 @@
+{
+  "notice": "DRAFT \u2014 NOT IMPLEMENTED \u2014 NOT DEPLOYED",
+  "liveV1Changed": false,
+  "scoringChanged": false,
+  "sourceDataAccessed": false,
+  "thresholdsApproved": false,
+  "files": [
+    {
+      "name": "JNK_Zoom_Attendance_Proposal.md",
+      "bytes": 12804,
+      "sha256": "2db09bca29a59c9cbcc1287fd50e898e067133956ff2238b0be9fd7a39bf3865"
+    },
+    {
+      "name": "JNK_CSM_Zoom_V2_DRAFT_Contract.md",
+      "bytes": 11999,
+      "sha256": "4e3a8677f7ce167323cf3ba481fb29f6fee2de50766e841f186de4d66701346f"
+    },
+    {
+      "name": "JNK_CSM_Zoom_V2_DRAFT_Schema.json",
+      "bytes": 53826,
+      "sha256": "a1f48acc3a1adb3984cadf5904f69ed480579b72285f02612b1f510c1048cfc7"
+    },
+    {
+      "name": "JNK_CSM_Zoom_V2_DRAFT_Fictional_Fixture.json",
+      "bytes": 9764,
+      "sha256": "6479bc2fc80f31b8bd88c714f2dfb0ebbfea04ef5baaeed4d982187346064c0d"
+    },
+    {
+      "name": "JNK_CSM_Zoom_V2_DRAFT_Validation_Results.json",
+      "bytes": 97129,
+      "sha256": "253546dc576259f2b94e201cdcdcd05ceb9c040a8f8664d78ee10033e0b700f4"
+    },
+    {
+      "name": "JNK_Zoom_DRAFT_Test_Confirmation.md",
+      "bytes": 3715,
+      "sha256": "81b7f4d60b8c24a70789b21e267a1a2485bb4fa06bfcf69db6542939ad14dbdf"
+    },
+    {
+      "name": "Grok_Zoom_V2_DRAFT_Handoff.txt",
+      "bytes": 3578,
+      "sha256": "fb742e5a342d91785d3dda119b018c3e7e420edb508f97956e82b18ae49007f9"
+    }
+  ]
+}

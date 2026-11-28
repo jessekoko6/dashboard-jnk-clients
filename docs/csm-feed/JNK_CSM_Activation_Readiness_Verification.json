@@ -1,0 +1,34 @@
+{
+  "state": "Producer ready for the approved single consumer read",
+  "verifiedAt": "2026-11-09T13:13:31.629717+00:00",
+  "liveVersion": "d6ec0cda247e0886054ea88779bcda4fb21c33cd",
+  "platformPublishedAt": "2026-11-09T13:13:08.266006277Z",
+  "origin": "https://jnkcare-kthpgain.manus.space",
+  "consumerUserAgent": "JNK-CSM-Consumer/1.0",
+  "authenticationSupplied": false,
+  "clientDataReadsPerformed": 0,
+  "GrokKeyMatchVerified": false,
+  "GrokConnectionVerified": false,
+  "alertsOrSchedulesCreated": false,
+  "checks": [
+    {
+      "method": "GET",
+      "status": 401,
+      "fixedErrorCode": "UNAUTHORIZED",
+      "privateNoStore": true,
+      "clientDataReturned": false
+    },
+    {
+      "method": "POST",
+      "status": 405,
+      "fixedErrorCode": "METHOD_NOT_ALLOWED",
+      "clientDataReturned": false
+    },
+    {
+      "method": "OPTIONS",
+      "status": 405,
+      "fixedErrorCode": "METHOD_NOT_ALLOWED",
+      "clientDataReturned": false
+    }
+  ]
+}
