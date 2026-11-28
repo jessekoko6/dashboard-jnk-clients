@@ -18,33 +18,30 @@ Health check path, already set in `railway.json`: `/api/health`. When it is happ
 
 ## 2. Variables
 
-Open the app service, then **Variables**. Add each row. Railway's MySQL plugin can fill the database ones for you: click **Add variable reference** and pick the MySQL service. Either paste one `DATABASE_URL`, or reference `MYSQLHOST`, `MYSQLPORT`, `MYSQLUSER`, `MYSQLPASSWORD`, and `MYSQLDATABASE`. The app accepts both styles. `MYSQL_URL` also works.
+Open the app service, then **Variables**. The app reads one database URL named `DATABASE_URL`. In the MySQL plugin, open **Connect** and copy the URL that starts with `mysql://`. Paste that whole URL into `DATABASE_URL`.
 
 | Variable | What it is | Where Jesse gets it |
 | --- | --- | --- |
-| `DATABASE_URL` | The MySQL address, user, password, and database name in one line. | Railway MySQL plugin → **Connect** → the URL that starts with `mysql://`. Skip this if you referenced the `MYSQL*` variables instead. |
+| `DATABASE_URL` | The MySQL address, user, password, and database name in one line. | Railway MySQL plugin → **Connect** → the `mysql://` URL. |
 | `SESSION_SECRET` | A long random password that signs the login cookie. Not a Google password. | Make one up. On a Mac: Terminal, run `openssl rand -base64 32`, paste the result. Do not reuse it anywhere else. |
-| `APP_URL` | The public site address, no slash at the end. | The domain you generated in step 1, including `https://`. |
+| `APP_URL` | The public site address, no slash at the end. Used as the Google redirect base. | The domain you generated in step 1, including `https://`. |
 | `GOOGLE_CLIENT_ID` | The public half of Google sign-in. | Google setup in the next section. |
 | `GOOGLE_CLIENT_SECRET` | The private half of Google sign-in. | Same Google screen. Treat it like a password. |
-| `JNK_HEAD_COACH_EMAILS` | Comma-separated emails that are always head coaches. | Start with `jessekoko6@gmail.com`. Add Emma's Google email if she should see every client and manage the team. The app also seeds `jessekoko6@gmail.com` even if this is blank. |
-| `CRON_SECRET` | Shared password for the five scheduled job URLs. | Another `openssl rand -base64 32`. Only Railway (or you, when testing) should know it. |
-| `JNK_WEBHOOK_SECRET` | Shared password for the GoHighLevel missed-check-in zap. | Another random string. You will paste the same value into Zapier. |
+| `JNK_HEAD_COACH_EMAILS` | Comma-separated emails that are always head coaches. | Start with `jessekoko6@gmail.com`. Add another Google email only if that person should also be a head coach. If this is blank, the app still treats `jessekoko6@gmail.com` as a head coach. |
+| `CRON_SECRET` | Shared password for the five job URLs, if something outside the server calls them. | Another `openssl rand -base64 32`. The in-process scheduler does not need this. |
+| `JNK_WEBHOOK_SECRET` | Shared password for the GoHighLevel webhooks. | Another random string. You will paste the same value into Zapier as a Bearer token. |
 | `GHL_API_TOKEN` | Private integration token for the JNK GoHighLevel location. | GoHighLevel setup below. |
-| `GHL_LOCATION_ID` | Which GoHighLevel account to read. | The missed-check-in zap already uses `sTATGdVMRKSG0iclq2nb`. That is the JNK location. You can confirm it in HighLevel under **Settings → Business Profile**. |
-| `TRAINERIZE_API_TOKEN` | API token Trainerize issued for the studio. | The token ABC Trainerize support sent when API access was approved. It is not the webhook key. |
-| `TRAINERIZE_GROUP_ID` | The studio's group number. | `287131`. That is the group on the webhook they registered. |
-| `TRAINERIZE_WEBHOOK_SECRET` | The `TR-SecretKey` Trainerize sends with each message. | The dedicated key you gave Trainerize for the incoming-message webhook. If you leave this blank, the app accepts `JNK_WEBHOOK_SECRET` in that header instead. Prefer a separate value. |
-| `OPENAI_API_KEY` | Turns on written check-in insights and message drafts. | [platform.openai.com/api-keys](https://platform.openai.com/api-keys). Optional. With it empty, the desk still works and shows a plain summary the coach can edit. |
-| `OPENAI_BASE_URL` | Only if you are not using OpenAI's own site. | Leave as `https://api.openai.com/v1`, or set another OpenAI-compatible address. |
-| `OPENAI_MODEL` | Which model writes the notes. | `gpt-4o-mini` is a fine default. |
-| `JNK_CSM_EXPORT_ENABLED` | Turns the read-only client export on or off. | `false` until you want it. Then `true`. |
+| `TRAINERIZE_API_TOKEN` | API token Trainerize issued for the studio. | The token ABC Trainerize support sent when API access was approved. |
+| `TRAINERIZE_GROUP_ID` | The studio's group number. | `287131`. |
+| `OPENAI_API_KEY` | Turns on check-in classification and coach drafts. | [platform.openai.com/api-keys](https://platform.openai.com/api-keys). Optional. With it empty, drafts fall back to the built-in rules text. |
+| `OPENAI_BASE_URL` | Only if you are not using OpenAI's own site. | Leave unset, or set `https://api.openai.com/v1`, or another OpenAI-compatible base that already ends in `/v1`. |
+| `OPENAI_MODEL` | Which model writes insights and drafts. | Optional. Example: `gpt-4o-mini`. If unset, the app looks for its original model names and uses the rules fallback when those are not in the catalog. |
+| `JNK_CSM_EXPORT_ENABLED` | Turns the read-only client export on or off. | Leave unset until you want it. Then `true`. |
 | `JNK_CSM_EXPORT_READ_KEY` | Password for that export. | Another random string. Send it only to whoever downloads the export. |
-| `GHL_CLIENT_TAG` | Optional. If set, only contacts with this exact tag are clients. | Leave blank to use the current rule: a contact is a client when they have a start date or a tag containing "client". |
-| `SCHEDULER_ENABLED` | Runs the five jobs inside the web service. | Leave as `true`. Set `false` only if you add a separate Railway cron service that calls the URLs below. |
-| `ACCOUNT_TIME_ZONE` | Clock used for the Wednesday check-in window. | `America/Chicago`. That matches the zap that is live today. Do not change it unless you also change the zap. |
+| `SCHEDULER_ENABLED` | Runs the five jobs inside the web service. | Leave unset (that means on). Set `false` only if a separate Railway cron service calls the URLs below. |
 | `PORT` | Leave this alone on Railway. | Railway sets it. Locally it defaults to `3000`. |
-| `AUTH_DEV_LOGIN` | Local testing only. | Never set this on Railway. Production ignores it. |
+
+The GoHighLevel location `sTATGdVMRKSG0iclq2nb`, the client tag `current client`, and the check-in time zone are part of the app, not settings you type in. The Trainerize incoming-message key is imported later on the Settings page. It is not an environment variable.
 
 After the variables are saved, Railway redeploys. Wait until the deployment is green, then open `/api/health`.
 
@@ -71,8 +68,7 @@ They take a MySQL lock, so a second copy (a second server, or a cron hit while t
    For a laptop test also add `http://127.0.0.1:3000/api/oauth/callback` (or whatever PORT you use). The sign-in button goes to `/api/auth/google`; Google sends the person back to `/api/oauth/callback`.
 6. Copy the client ID into `GOOGLE_CLIENT_ID` and the client secret into `GOOGLE_CLIENT_SECRET`.
 7. Set `APP_URL` to the same `https://YOUR-DOMAIN` with no path on the end.
-8. Redeploy, open the site, and click **Continue with Google** using `jessekoko6@gmail.com`. You should land on an empty roster. A different Google account should see "Not on the roster."
-9. As Jesse, open **Team** and add each coach's Google email. They can then sign in. Turning a row off locks that email out without deleting history.
+8. Redeploy, open the site, switch from Sample to Live, and sign in with Google as `jessekoko6@gmail.com`. A Google account that is not on the coaching roster can sign in but stays on "access pending" until a head coach approves that email.
 
 ## 4. GoHighLevel private integration token
 
@@ -81,9 +77,8 @@ They take a MySQL lock, so a second copy (a second server, or a cron hit while t
 3. Create one named `JNK Client Care`.
 4. Turn on read access for contacts, custom fields, and forms. This app does not send messages or change contacts.
 5. Copy the token once. HighLevel will not show it again. Paste it into `GHL_API_TOKEN`.
-6. Set `GHL_LOCATION_ID` to `sTATGdVMRKSG0iclq2nb`.
 
-The next roster job pulls contacts that look like coaching clients (a start date, or a tag with the word client). Check-in form submissions during the Wednesday window count as a completed check-in.
+The roster job reads location `sTATGdVMRKSG0iclq2nb` and the tag `current client`. Check-ins come from the approved weekly and biweekly survey forms already built into the app.
 
 ## 5. Trainerize
 
@@ -106,10 +101,10 @@ The workflow is named `ghl-missed-checkin-to-jnk-client-care`.
    - `POST /api/integrations/ghl/events` for roster and check-in events
    - `POST /api/integrations/ghl/branch-missed` for a missed check-in from the zap
    - `POST /api/integrations/ghl/verify` for the test call
-3. On that same request, add a header:
-   - Name: `x-jnk-webhook-secret`
-   - Value: the same string you put in `JNK_WEBHOOK_SECRET`
-   The current workflow does not show that header in its file. The new site rejects the call without it.
+3. On that same request, send this header:
+   - Name: `Authorization`
+   - Value: `Bearer ` followed by the same string you put in `JNK_WEBHOOK_SECRET`
+   The current workflow does not show that header in its file. The new site rejects the call without it. You can also create the token from Settings after you sign in; that token is shown once and is stored only as a hash.
 4. Publish the workflow.
 5. Use the workflow's validate/test path, or wait for a real missed check-in after Thursday midnight Central. A good delivery shows up as a client and an open follow-up.
 
@@ -125,7 +120,7 @@ to:
 
 `https://YOUR-DOMAIN/api/integrations/trainerize/messages`
 
-Keep the header name `TR-SecretKey` and the same key. Ask them to keep every other webhook they already have. Then have one client send a direct message and confirm it shows on that client's page.
+Keep the header name `TR-SecretKey`. After you sign in as head coach, open Settings and import that same Trainerize verification key. The app stores only a hash of it. Ask Trainerize to keep every other webhook they already have. Then have one client send a direct message and confirm it shows on the Messages page.
 
 ### After both tests pass
 
