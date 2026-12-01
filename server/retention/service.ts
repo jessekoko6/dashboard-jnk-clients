@@ -79,6 +79,7 @@ import {
   type LifecycleOverride,
 } from "./lifecycle";
 import { buildRetentionReport } from "./reporting";
+import { CLIENT_SCORE_CONFIG } from "@shared/scoreConfig";
 import {
   parseTrackerCoachBaseline,
   TRACKER_COACH_BASELINE_SETTINGS_KEY,
@@ -2062,6 +2063,7 @@ async function sourceHealth(db: QueryDb): Promise<SourceHealth[]> {
     name: string;
     configured: boolean;
     description: string;
+    staleAfterMs?: number;
   }> = [
     {
       id: "ghl_roster",
@@ -2109,6 +2111,15 @@ async function sourceHealth(db: QueryDb): Promise<SourceHealth[]> {
         "Read-only roster configuration; workout/calendar verification remains pending.",
     },
     {
+      id: "zoom",
+      source: "zoom",
+      name: "Zoom group-call attendance",
+      configured: false,
+      staleAfterMs: CLIENT_SCORE_CONFIG.zoomFreshHours * 60 * 60 * 1000,
+      description:
+        "Read-only attendance for four allowlisted group calls. The sync stays off until ZOOM_SYNC_ENABLED=true. Missing reports are not absences.",
+    },
+    {
       id: "client_tracker",
       source: "client_tracker",
       name: "Client Tracker reconciliation",
@@ -2131,7 +2142,7 @@ async function sourceHealth(db: QueryDb): Promise<SourceHealth[]> {
     const stale =
       row.status === "healthy" &&
       row.lastSuccessAt &&
-      now - row.lastSuccessAt.getTime() > STALE_AFTER_MS;
+      now - row.lastSuccessAt.getTime() > (item.staleAfterMs ?? STALE_AFTER_MS);
     return {
       id: item.id,
       name: item.name,

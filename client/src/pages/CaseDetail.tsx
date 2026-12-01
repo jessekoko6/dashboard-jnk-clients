@@ -143,7 +143,7 @@ export default function CaseDetailPage() {
   return (
     <div className="page-stack case-page">
       <div className="case-breadcrumb">
-        <Link href="/">Action queue</Link>
+        <Link href="/queue">Action queue</Link>
         <span>/</span>
         <span>Case detail</span>
       </div>

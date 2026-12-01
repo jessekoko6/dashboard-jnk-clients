@@ -43,7 +43,7 @@ export function consecutiveScheduledMisses(cycles: CycleFact[]): number {
   return count;
 }
 
-function hasConfirmedSeriousIntent(
+export function hasConfirmedSeriousIntent(
   confirmedIntent: string | null | undefined,
   evidence: EvidenceFact[]
 ): boolean {
@@ -55,7 +55,7 @@ function hasConfirmedSeriousIntent(
   );
 }
 
-function hasWorseningCorroboration(evidence: EvidenceFact[]): boolean {
+export function hasWorseningCorroboration(evidence: EvidenceFact[]): boolean {
   const confirmedWorsening = evidence.filter(
     item => item.confirmed && WORSENING_TYPES.has(item.type)
   );

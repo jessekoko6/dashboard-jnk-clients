@@ -39,6 +39,11 @@ Open the app service, then **Variables**. The app reads one database URL named `
 | `JNK_CSM_EXPORT_ENABLED` | Turns the read-only client export on or off. | Leave unset until you want it. Then `true`. |
 | `JNK_CSM_EXPORT_READ_KEY` | Password for that export. | Another random string. Send it only to whoever downloads the export. |
 | `SCHEDULER_ENABLED` | Runs the five jobs inside the web service. | Leave unset (that means on). Set `false` only if a separate Railway cron service calls the URLs below. |
+| `ZOOM_ACCOUNT_ID` | Zoom Server-to-Server account id. | Already set in Railway. Do not put the value in git or chat. |
+| `ZOOM_CLIENT_ID` | Zoom Server-to-Server client id. | Same Zoom app. |
+| `ZOOM_CLIENT_SECRET` | Zoom Server-to-Server secret. | Same Zoom app. |
+| `ZOOM_SYNC_ENABLED` | Runs the Zoom attendance sync. | Leave unset. The sync does nothing until this is exactly `true`. |
+| `COMMUNICATION_SCORE_ENABLED` | Proposed message-timing points. | Leave unset. Off means that category is excluded. It never reads message text. |
 | `PORT` | Leave this alone on Railway. | Railway sets it. Locally it defaults to `3000`. |
 
 The GoHighLevel location `sTATGdVMRKSG0iclq2nb`, the client tag `current client`, and the check-in time zone are part of the app, not settings you type in. The Trainerize incoming-message key is imported later on the Settings page. It is not an environment variable.
@@ -54,6 +59,7 @@ The five jobs, and how often they run when `SCHEDULER_ENABLED` is true:
 | Retention reassessment | Every 30 minutes | `POST /api/scheduled/retention` |
 | Trainerize workouts | Every hour | `POST /api/scheduled/trainerize` |
 | Trainerize messages | Every 5 minutes | `POST /api/scheduled/trainerize-messages` |
+| Zoom attendance | Every 6 hours, only when `ZOOM_SYNC_ENABLED=true` | `POST /api/scheduled/zoom` |
 
 They take a MySQL lock, so a second copy (a second server, or a cron hit while the in-process job is already going) skips instead of doing the work twice. A caller must send header `x-cron-secret` set to `CRON_SECRET`.
 

@@ -14,6 +14,8 @@ import {
   retentionKeys,
   type SourceOwner,
   type TeamMember,
+  type TrainerizeDataProbe,
+  type ZoomConnectionReport,
 } from "@/lib/retention-api";
 import type { SourceHealth } from "@shared/retention";
 import {
@@ -31,7 +33,7 @@ import {
   UserPlus,
   UsersRound,
 } from "lucide-react";
-import { FormEvent } from "react";
+import { FormEvent, useState } from "react";
 import { toast } from "sonner";
 
 export default function SettingsPage() {
@@ -176,6 +178,8 @@ export default function SettingsPage() {
         </InlineWarning>
       </section>
 
+      {mode === "live" && isHeadCoach ? <ZoomConnectionCard /> : null}
+      {mode === "live" && isHeadCoach ? <TrainerizeDataCard /> : null}
       {mode === "live" && isHeadCoach ? <WebhookSetup /> : null}
       <TrainerizeMessageSetup />
 
@@ -202,6 +206,139 @@ export default function SettingsPage() {
         <CoachSettings />
       )}
     </div>
+  );
+}
+
+function ZoomConnectionCard() {
+  const [report, setReport] = useState<ZoomConnectionReport | null>(null);
+  const testConnection = useMutation({
+    mutationFn: retentionApi.testZoomConnection,
+    onSuccess: result => setReport(result),
+    onError: (error: unknown) => {
+      setReport(null);
+      toast.error(errorText(error, "Zoom could not be checked."));
+    },
+  });
+  return (
+    <section className="settings-section">
+      <div className="section-heading">
+        <div>
+          <p className="eyebrow">ZOOM</p>
+          <h2>Test Zoom connection</h2>
+        </div>
+      </div>
+      <p className="page-lede">
+        Checks sign-in and the two approved read scopes. It does not download
+        meetings or participants, and it does not show secrets. The attendance
+        sync stays off until ZOOM_SYNC_ENABLED is set to true.
+      </p>
+      <button
+        className="button button-secondary"
+        type="button"
+        disabled={testConnection.isPending}
+        onClick={() => testConnection.mutate()}
+      >
+        {testConnection.isPending ? "Checking Zoom" : "Test Zoom connection"}
+      </button>
+      {report ? (
+        <ul className="pulse-factors">
+          <li>
+            <div>
+              <strong>Result</strong>
+              <span>{report.pass ? "Pass" : "Fail"}</span>
+            </div>
+            <p>{report.detail}</p>
+          </li>
+          <li>
+            <div>
+              <strong>Authentication</strong>
+              <span>{report.auth}</span>
+            </div>
+          </li>
+          <li>
+            <div>
+              <strong>Scopes</strong>
+              <span>{report.scopes}</span>
+            </div>
+          </li>
+        </ul>
+      ) : null}
+    </section>
+  );
+}
+
+function TrainerizeDataCard() {
+  const [client, setClient] = useState("");
+  const [report, setReport] = useState<TrainerizeDataProbe | null>(null);
+  const testData = useMutation({
+    mutationFn: retentionApi.testTrainerizeData,
+    onSuccess: result => setReport(result),
+    onError: (error: unknown) => {
+      setReport(null);
+      toast.error(errorText(error, "Trainerize could not be checked."));
+    },
+  });
+  return (
+    <section className="settings-section">
+      <div className="section-heading">
+        <div>
+          <p className="eyebrow">TRAINERIZE</p>
+          <h2>Test Trainerize data</h2>
+        </div>
+      </div>
+      <p className="page-lede">
+        Read-only check for one active client, by email or Trainerize id. It
+        uses the server token and does not show it. Nothing is saved. Message
+        text, meal photos, comments, and notes are not returned. A data point
+        the confirmed roster or calendar read does not include is not available.
+      </p>
+      <form
+        className="pulse-note-form"
+        onSubmit={event => {
+          event.preventDefault();
+          const value = client.trim();
+          if (value.length < 3) return;
+          testData.mutate({ client: value });
+        }}
+      >
+        <label>
+          Email or Trainerize id
+          <input
+            value={client}
+            onChange={event => setClient(event.target.value)}
+            autoComplete="off"
+            maxLength={320}
+            placeholder="client@example.com"
+          />
+        </label>
+        <button className="button button-secondary" type="submit" disabled={testData.isPending || client.trim().length < 3}>
+          {testData.isPending ? "Checking Trainerize" : "Test Trainerize data"}
+        </button>
+      </form>
+      {report ? (
+        <ul className="pulse-factors">
+          <ProbeRow label="Nutrition, last 14 days" slice={report.nutrition} />
+          <ProbeRow label="Habits, last 14 days" slice={report.habits} />
+          <ProbeRow label="Program or training phase" slice={report.programPhase} />
+        </ul>
+      ) : null}
+    </section>
+  );
+}
+
+function ProbeRow({ label, slice }: { label: string; slice: TrainerizeDataProbe["nutrition"] }) {
+  const range = slice.dateRange ? `${slice.dateRange.start} to ${slice.dateRange.end}` : "not available";
+  return (
+    <li>
+      <div>
+        <strong>{label}</strong>
+        <span>{slice.result}</span>
+      </div>
+      <p>
+        HTTP {slice.httpStatus ?? "not available"}. Fields: {slice.fieldNames.length ? slice.fieldNames.join(", ") : "not available"}.
+        Records: {slice.recordCount ?? "not available"}. Days: {slice.dayCount ?? "not available"}. Dates: {range}.
+      </p>
+    </li>
   );
 }
 

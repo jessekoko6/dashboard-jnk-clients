@@ -3,6 +3,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { RetentionShell } from "@/components/RetentionShell";
 import { RetentionWorkspaceProvider } from "@/contexts/RetentionWorkspaceContext";
 import ActionQueuePage from "@/pages/ActionQueue";
+import PulsePage from "@/pages/Pulse";
 import CaseDetailPage from "@/pages/CaseDetail";
 import FollowUpsPage from "@/pages/FollowUps";
 import InsightsPage from "@/pages/Insights";
@@ -18,7 +19,8 @@ function CareRouter() {
   return (
     <RetentionShell>
       <Switch>
-        <Route path="/" component={ActionQueuePage} />
+        <Route path="/" component={PulsePage} />
+        <Route path="/queue" component={ActionQueuePage} />
         <Route path="/clients/:id" component={CaseDetailPage} />
         <Route path="/follow-ups" component={FollowUpsPage} />
         <Route path="/insights" component={InsightsPage} />

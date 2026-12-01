@@ -650,3 +650,48 @@ export const retentionTrainerizeMessageTexts = mysqlTable(
     foreignKey({ name: "tr_msg_text_client_fk", columns: [table.clientId], foreignColumns: [retentionClients.id] }).onDelete("cascade"),
   ]
 );
+
+/**
+ * One row per active client per held allowlisted call.
+ * No participant payload, email, or recording is stored.
+ */
+export const retentionZoomAttendance = mysqlTable(
+  "retention_zoom_attendance",
+  {
+    id: varchar("id", { length: 40 }).primaryKey(),
+    clientId: varchar("clientId", { length: 40 })
+      .notNull()
+      .references(() => retentionClients.id, { onDelete: "cascade" }),
+    meetingId: varchar("meetingId", { length: 16 }).notNull(),
+    callDate: varchar("callDate", { length: 10 }).notNull(),
+    attended: mysqlEnum("attended", ["yes", "no", "unknown"]).notNull(),
+    sourceSyncedAt: timestamp("sourceSyncedAt").notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+  table => [
+    uniqueIndex("retention_zoom_attendance_client_call_unique").on(
+      table.clientId,
+      table.meetingId,
+      table.callDate
+    ),
+    index("retention_zoom_attendance_call_idx").on(table.callDate),
+  ]
+);
+
+/** Coach-entered outreach. This is not a client message. */
+export const retentionOutreachNotes = mysqlTable(
+  "retention_outreach_notes",
+  {
+    id: varchar("id", { length: 40 }).primaryKey(),
+    clientId: varchar("clientId", { length: 40 })
+      .notNull()
+      .references(() => retentionClients.id, { onDelete: "cascade" }),
+    authorName: varchar("authorName", { length: 160 }).notNull(),
+    notedAt: timestamp("notedAt").notNull(),
+    note: varchar("note", { length: 500 }).notNull(),
+    followUpDue: timestamp("followUpDue"),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  table => [index("retention_outreach_notes_client_idx").on(table.clientId, table.notedAt)]
+);

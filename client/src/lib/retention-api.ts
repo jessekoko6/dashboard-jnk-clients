@@ -1,3 +1,4 @@
+import type { PulseDetail, PulsePage } from "@shared/pulse";
 import type {
   AccessInfo,
   AppRole,
@@ -18,6 +19,30 @@ export type DashboardInput = {
   mode: DataMode;
   view?: "head" | "coach";
   coachId?: string;
+};
+
+export type PulseInput = DashboardInput;
+
+export type ZoomConnectionReport = {
+  pass: boolean;
+  auth: "pass" | "fail";
+  scopes: "pass" | "fail" | "not_checked";
+  detail: string;
+};
+
+export type TrainerizeProbeSlice = {
+  result: "ok" | "failed" | "not available";
+  httpStatus: number | null;
+  fieldNames: string[];
+  recordCount: number | null;
+  dayCount: number | null;
+  dateRange: { start: string; end: string } | null;
+};
+
+export type TrainerizeDataProbe = {
+  nutrition: TrainerizeProbeSlice;
+  habits: TrainerizeProbeSlice;
+  programPhase: TrainerizeProbeSlice;
 };
 
 export type InsightsInput = {
@@ -266,6 +291,15 @@ export const retentionApi = {
       input,
       "GET"
     ),
+  pulse: (input: PulseInput) => callProcedure<PulsePage>("retention.pulse", input, "GET"),
+  pulseClient: (input: PulseInput & { clientId: string }) =>
+    callProcedure<PulseDetail>("retention.pulseClient", input, "GET"),
+  addPulseNote: (input: { clientId: string; note: string; followUpDue?: string | null }) =>
+    callProcedure<PulseDetail>("retention.addPulseNote", input, "POST"),
+  testZoomConnection: () =>
+    callProcedure<ZoomConnectionReport>("retention.testZoomConnection", {}, "POST"),
+  testTrainerizeData: (input: { client: string }) =>
+    callProcedure<TrainerizeDataProbe>("retention.testTrainerizeData", input, "POST"),
 };
 
 export const retentionKeys = {
@@ -289,6 +323,20 @@ export const retentionKeys = {
     ["retention", "trainerizeMessageSetup", identity] as const,
   trainerizeMessageInbox: (identity: string | null, cursor?: string) =>
     ["retention", "trainerizeMessageInbox", identity, cursor] as const,
+  pulse: (input: PulseInput, identity?: string | null) =>
+    input.mode === "live"
+      ? (["retention", "pulse", input.mode, input, identity ?? null] as const)
+      : (["retention", "pulse", input.mode, input] as const),
+  pulseClient: (
+    mode: DataMode,
+    clientId: string,
+    view?: "head" | "coach",
+    coachId?: string,
+    identity?: string | null
+  ) =>
+    mode === "live"
+      ? (["retention", "pulseClient", mode, clientId, view ?? null, coachId ?? null, identity ?? null] as const)
+      : (["retention", "pulseClient", mode, clientId, view ?? null, coachId ?? null] as const),
 };
 
 /**
@@ -299,7 +347,9 @@ export function isLiveRetentionQueryKey(queryKey: readonly unknown[]) {
   if (queryKey[0] !== "retention") return false;
 
   const resource = queryKey[1];
-  if (resource === "detail") return queryKey[2] !== "demo";
+  if (resource === "detail" || resource === "pulse" || resource === "pulseClient") {
+    return queryKey[2] !== "demo";
+  }
 
   if (resource === "dashboard" || resource === "insights") {
     const input = queryKey[2];

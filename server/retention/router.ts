@@ -35,6 +35,9 @@ import {
   getTrainerizeMessageInbox,
 } from "./trainerizeMessages";
 import { isTrainerizeMessageKeyToken, requireTrainerizeMessageHeadCoach } from "./trainerizeMessageKeys";
+import { addPulseNote, getPulseClientForMode, getPulseForMode } from "./pulse";
+import { testZoomConnection } from "../integrations/zoomClient";
+import { probeTrainerizeData } from "../integrations/trainerizeProbe";
 
 const id = z.string().trim().min(1).max(80);
 const mode = z.enum(["demo", "live"]);
@@ -224,4 +227,53 @@ export const retentionRouter = router({
     await requireHeadCoach(ctx.user);
     return webhookKeyStatus();
   }),
+
+  pulse: publicProcedure
+    .input(z.object({ mode, view: z.enum(["head", "coach"]).optional(), coachId: id.optional() }).strict())
+    .query(async ({ ctx, input }) => {
+      if (input.mode === "demo") return getPulseForMode(null, input);
+      return getPulseForMode(await requireLiveStaff(ctx.user), input);
+    }),
+
+  pulseClient: publicProcedure
+    .input(z.object({
+      mode,
+      clientId: id,
+      view: z.enum(["head", "coach"]).optional(),
+      coachId: id.optional(),
+    }).strict())
+    .query(async ({ ctx, input }) => {
+      if (input.mode === "demo") return getPulseClientForMode(null, input);
+      return getPulseClientForMode(await requireLiveStaff(ctx.user), input);
+    }),
+
+  addPulseNote: protectedProcedure
+    .input(z.object({
+      clientId: id,
+      note: z.string().trim().min(1).max(500),
+      followUpDue: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+    }).strict())
+    .mutation(async ({ ctx, input }) => {
+      const followUpDue = input.followUpDue ? new Date(`${input.followUpDue}T12:00:00.000Z`) : null;
+      if (followUpDue && followUpDue.toISOString().slice(0, 10) !== input.followUpDue) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Follow-up date is not valid." });
+      }
+      return addPulseNote(await requireLiveStaff(ctx.user), {
+        clientId: input.clientId,
+        note: input.note,
+        followUpDue,
+      });
+    }),
+
+  testZoomConnection: protectedProcedure.mutation(async ({ ctx }) => {
+    await requireHeadCoach(ctx.user);
+    return testZoomConnection();
+  }),
+
+  testTrainerizeData: protectedProcedure
+    .input(z.object({ client: z.string().trim().min(3).max(320) }).strict())
+    .mutation(async ({ ctx, input }) => {
+      await requireHeadCoach(ctx.user);
+      return probeTrainerizeData(input.client);
+    }),
 });
