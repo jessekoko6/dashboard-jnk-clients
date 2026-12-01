@@ -44,9 +44,14 @@ const JOBS = [
   { name: "trainerize-messages", everyMs: 5 * 60 * 1000 },
 ] as const;
 
-export type ScheduledJobName = (typeof JOBS)[number]["name"];
+const ZOOM_JOB = { name: "zoom" as const, everyMs: 6 * 60 * 60 * 1000 };
+
+export type ScheduledJobName = (typeof JOBS)[number]["name"] | "zoom";
 
 export async function runScheduledJob(name: ScheduledJobName): Promise<{ skipped: boolean; result?: unknown }> {
+  if (name === "zoom" && process.env.ZOOM_SYNC_ENABLED !== "true") {
+    return { skipped: false, result: { status: "disabled" } };
+  }
   const locked = await withMysqlLock(name, () => executeScheduledJob(name));
   if (locked.skipped) return { skipped: true };
   return { skipped: false, result: locked.value };
@@ -69,6 +74,10 @@ async function executeScheduledJob(name: ScheduledJobName): Promise<unknown> {
     const { syncTrainerizeReadOnly } = await import("../integrations/trainerize");
     return syncTrainerizeReadOnly();
   }
+  if (name === "zoom") {
+    const { syncZoomAttendance } = await import("../retention/zoomSync");
+    return syncZoomAttendance();
+  }
   const { processTrainerizeMessageQueue } = await import("../retention/trainerizeMessages");
   const result = await processTrainerizeMessageQueue();
   return { ...result, messageState: result.status, status: result.status === "error" ? "error" : "healthy" };
@@ -76,7 +85,8 @@ async function executeScheduledJob(name: ScheduledJobName): Promise<unknown> {
 
 export function startScheduler() {
   if (process.env.SCHEDULER_ENABLED === "false") return;
-  JOBS.forEach((job, index) => {
+  const jobs = process.env.ZOOM_SYNC_ENABLED === "true" ? [...JOBS, ZOOM_JOB] : [...JOBS];
+  jobs.forEach((job, index) => {
     const tick = () => {
       void runScheduledJob(job.name).catch(error => {
         console.error(`[scheduler] ${job.name} failed`, error instanceof Error ? error.message : error);

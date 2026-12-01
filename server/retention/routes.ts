@@ -324,6 +324,7 @@ async function scheduledRetention(req: Request, res: Response, kind = "retention
         : kind === "checkin_monitor" ? "checkins"
         : kind === "trainerize_activity_sync" ? "trainerize"
         : kind === "trainerize_message_processing" ? "trainerize-messages"
+        : kind === "zoom_attendance_sync" ? "zoom"
         : "retention";
       const outcome = await runScheduledJob(jobName);
       res.setHeader("Cache-Control", "private, no-store");
@@ -405,6 +406,12 @@ export function registerRetentionRoutes(app: Express): void {
   app.post("/api/scheduled/ghl-roster", (req, res) => { void scheduledRetention(req, res, "ghl_roster_sync", refreshGhlRosterIfNeeded); });
   app.post("/api/scheduled/checkins", (req, res) => { void scheduledRetention(req, res, "checkin_monitor", runScheduledCheckinWork); });
   app.post("/api/scheduled/trainerize", (req, res) => { void scheduledRetention(req, res, "trainerize_activity_sync", syncTrainerizeReadOnly); });
+  app.post("/api/scheduled/zoom", (req, res) => {
+    void scheduledRetention(req, res, "zoom_attendance_sync", async () => {
+      const { syncZoomAttendance } = await import("./zoomSync");
+      return syncZoomAttendance();
+    });
+  });
   app.post("/api/scheduled/trainerize-messages", (req, res) => {
     void scheduledRetention(req, res, "trainerize_message_processing", async () => {
       const result = await processTrainerizeMessageQueue();

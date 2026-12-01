@@ -7,7 +7,8 @@ import { Link, useLocation } from "wouter";
 import { ModeNotice } from "./retention-primitives";
 
 const navigation = [
-  { path: "/", label: "Action queue", short: "Queue" },
+  { path: "/", label: "Pulse", short: "Pulse" },
+  { path: "/queue", label: "Action queue", short: "Queue" },
   { path: "/follow-ups", label: "Follow-ups", short: "Follow-ups" },
   { path: "/insights", label: "Check-in insights", short: "Insights" },
   { path: "/messages", label: "Messages", short: "Messages" },

@@ -51,4 +51,19 @@ export const ENV = {
   get cronSecret() {
     return process.env.CRON_SECRET ?? "";
   },
+  get zoomAccountId() {
+    return process.env.ZOOM_ACCOUNT_ID ?? "";
+  },
+  get zoomClientId() {
+    return process.env.ZOOM_CLIENT_ID ?? "";
+  },
+  get zoomClientSecret() {
+    return process.env.ZOOM_CLIENT_SECRET ?? "";
+  },
+  get zoomSyncEnabled() {
+    return process.env.ZOOM_SYNC_ENABLED === "true";
+  },
+  get communicationScoreEnabled() {
+    return process.env.COMMUNICATION_SCORE_ENABLED === "true";
+  },
 };
