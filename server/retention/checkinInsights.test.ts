@@ -4,6 +4,9 @@ import { appRouter } from "../routers";
 import type { TrpcContext } from "../_core/context";
 import {
   browserSafeInsightData,
+  classificationStillRetryable,
+  classifierBlockReason,
+  classifierSetupMessage,
   currentGhlContactOwnerName,
   demoCheckinInsights,
   parseCheckinInsightClassification,
@@ -88,6 +91,25 @@ describe("check-in insight classifier boundary", () => {
     expect(suggestionIdeas("working", "routine_consistency")).toEqual(
       expect.arrayContaining([expect.stringMatching(/Preserve/i)])
     );
+  });
+});
+
+describe("classifier setup gate", () => {
+  it("names the missing key and does not treat an empty catalog as permission to call a model", () => {
+    expect(classifierBlockReason({ apiKeyPresent: false, configuredModel: "gpt-4o-mini", catalogIds: [] })).toBe("OPENAI_API_KEY");
+    expect(classifierBlockReason({ apiKeyPresent: true, configuredModel: undefined, catalogIds: [] })).toBe("OPENAI_MODEL");
+    expect(classifierBlockReason({ apiKeyPresent: true, configuredModel: "gpt-4o-mini", catalogIds: ["gpt-4.1-mini"] })).toBe("OPENAI_MODEL");
+    expect(classifierBlockReason({ apiKeyPresent: true, configuredModel: "gpt-4o-mini", catalogIds: ["gpt-4o-mini"] })).toBeNull();
+    expect(classifierBlockReason({ apiKeyPresent: true, configuredModel: undefined, catalogIds: ["gpt-6-luna"] })).toBeNull();
+    expect(classifierSetupMessage("OPENAI_API_KEY")).toContain("OPENAI_API_KEY");
+    expect(classifierSetupMessage("OPENAI_MODEL")).toContain("OPENAI_MODEL");
+    expect(classifierSetupMessage("OPENAI_API_KEY")).not.toMatch(/answer text|survey/i);
+  });
+
+  it("stops automatic retries after three attempts", () => {
+    expect(classificationStillRetryable(0)).toBe(true);
+    expect(classificationStillRetryable(2)).toBe(true);
+    expect(classificationStillRetryable(3)).toBe(false);
   });
 });
 

@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, inArray, isNull, lte, or } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, lt, lte, or } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import type {
   CheckinInsightApprovedResponse,
@@ -40,7 +40,45 @@ const INITIAL_HISTORICAL_LOOKBACK_MS = 180 * DAY_MS;
 // small per-run ceiling applies to a Head Coach backfill and the scheduled
 // continuation so a refresh cannot issue thousands of model calls at once.
 const MAX_CLASSIFICATIONS_PER_RUN = 40;
+const MAX_CLASSIFICATION_ATTEMPTS = 3;
 const CLASSIFICATION_LEASE_MS = 10 * 60_000;
+
+export type ClassifierSetupVariable = "OPENAI_API_KEY" | "OPENAI_MODEL";
+
+/**
+ * Decides whether a model call is allowed. An empty catalog with no named
+ * model is not a reason to send client text. No provider is added here.
+ */
+export function classifierBlockReason(input: {
+  apiKeyPresent: boolean;
+  configuredModel: string | undefined;
+  catalogIds: readonly string[];
+}): ClassifierSetupVariable | null {
+  if (!input.apiKeyPresent) return "OPENAI_API_KEY";
+  const configured = input.configuredModel?.trim() ?? "";
+  if (configured) {
+    if (input.catalogIds.length === 0 || input.catalogIds.includes(configured)) return null;
+    return "OPENAI_MODEL";
+  }
+  if (
+    input.catalogIds.includes(CHECKIN_INSIGHTS_MODEL_CONFIG.preferred) ||
+    input.catalogIds.includes(CHECKIN_INSIGHTS_MODEL_CONFIG.fallback)
+  ) {
+    return null;
+  }
+  return "OPENAI_MODEL";
+}
+
+export function classifierSetupMessage(variable: ClassifierSetupVariable): string {
+  if (variable === "OPENAI_API_KEY") {
+    return "Check-in insight classification is waiting for OPENAI_API_KEY. No model call was made and no client answer was sent.";
+  }
+  return "Check-in insight classification is waiting for OPENAI_MODEL to name a model this account lists. No model call was made and no client answer was sent.";
+}
+
+export function classificationStillRetryable(attemptCount: number): boolean {
+  return attemptCount < MAX_CLASSIFICATION_ATTEMPTS;
+}
 
 /**
  * Model selection stays server-only. The live catalog checked during feature
@@ -253,25 +291,49 @@ const CLASSIFICATION_SCHEMA = {
   },
 } as const;
 
-let configuredModel: Promise<string> | null = null;
+let configuredModel: string | null = null;
+
+function selectClassifierModel(catalogIds: readonly string[], configuredModelName: string | undefined): string | null {
+  if (classifierBlockReason({
+    apiKeyPresent: true,
+    configuredModel: configuredModelName,
+    catalogIds,
+  })) return null;
+  const configured = configuredModelName?.trim() ?? "";
+  if (configured && (catalogIds.length === 0 || catalogIds.includes(configured))) return configured;
+  if (catalogIds.includes(CHECKIN_INSIGHTS_MODEL_CONFIG.preferred)) return CHECKIN_INSIGHTS_MODEL_CONFIG.preferred;
+  if (catalogIds.includes(CHECKIN_INSIGHTS_MODEL_CONFIG.fallback)) return CHECKIN_INSIGHTS_MODEL_CONFIG.fallback;
+  return null;
+}
 
 async function resolveClassifierModel(): Promise<string> {
-  if (!configuredModel) {
-    configuredModel = listLLMModels().then(({ data }) => {
-      const available = new Set(data.map(item => item.id));
-      if (process.env.OPENAI_MODEL && (available.size === 0 || available.has(process.env.OPENAI_MODEL))) {
-        return process.env.OPENAI_MODEL;
-      }
-      if (available.has(CHECKIN_INSIGHTS_MODEL_CONFIG.preferred)) {
-        return CHECKIN_INSIGHTS_MODEL_CONFIG.preferred;
-      }
-      if (available.has(CHECKIN_INSIGHTS_MODEL_CONFIG.fallback)) {
-        return CHECKIN_INSIGHTS_MODEL_CONFIG.fallback;
-      }
-      throw new Error("No approved structured check-in insight model is available.");
+  if (configuredModel) return configuredModel;
+  const listed = await listLLMModels();
+  const selected = selectClassifierModel(listed.data.map(item => item.id), process.env.OPENAI_MODEL);
+  if (!selected) throw new Error("No approved structured check-in insight model is available.");
+  configuredModel = selected;
+  return selected;
+}
+
+function catalogAuthRejected(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : "";
+  return /^List LLM models failed: (401|403)\b/.test(message);
+}
+
+/** Stops before any survey read or model call when the existing OpenAI setup cannot classify. */
+async function classifierSetupBlock(): Promise<ClassifierSetupVariable | "catalog_unread" | null> {
+  if (!process.env.OPENAI_API_KEY) return "OPENAI_API_KEY";
+  try {
+    const listed = await listLLMModels();
+    return classifierBlockReason({
+      apiKeyPresent: true,
+      configuredModel: process.env.OPENAI_MODEL,
+      catalogIds: listed.data.map(item => item.id),
     });
+  } catch (error) {
+    if (catalogAuthRejected(error)) return "OPENAI_API_KEY";
+    return "catalog_unread";
   }
-  return configuredModel;
 }
 
 function dateOnly(value: Date): string {
@@ -663,11 +725,14 @@ async function incrementalWindow(db: Database, now: Date): Promise<{ startAt: st
     .select({ submittedAt: retentionCheckinInsightSubmissions.submittedAt })
     .from(retentionCheckinInsightSubmissions)
     .where(
-      inArray(retentionCheckinInsightSubmissions.status, [
-        "pending",
-        "retryable_error",
-        "classifying",
-      ])
+      and(
+        inArray(retentionCheckinInsightSubmissions.status, [
+          "pending",
+          "retryable_error",
+          "classifying",
+        ]),
+        lt(retentionCheckinInsightSubmissions.attemptCount, MAX_CLASSIFICATION_ATTEMPTS)
+      )
     )
     .orderBy(asc(retentionCheckinInsightSubmissions.submittedAt))
     .limit(1);
@@ -762,6 +827,23 @@ async function runSync(
       message: "No GHL check-in insight read was attempted because protected runtime setup is incomplete.",
     };
   }
+  const setupBlock = await classifierSetupBlock();
+  if (setupBlock) {
+    const message = setupBlock === "catalog_unread"
+      ? "The model catalog could not be read. Classification was not attempted and no client answer was sent."
+      : classifierSetupMessage(setupBlock);
+    await setSourceHealth(db, INSIGHTS_SOURCE, "awaiting_setup", message, { lastError: null });
+    return {
+      status: "awaiting_setup",
+      submissionsRead: 0,
+      analyzedSubmissions: 0,
+      classifiedSubmissions: 0,
+      pendingSubmissions: 0,
+      deferredSubmissions: 0,
+      themesStored: 0,
+      message,
+    };
+  }
 
   const now = new Date();
   const window =
@@ -784,6 +866,7 @@ async function runSync(
     let deferredSubmissions = 0;
     let themesStored = 0;
     let retryableFailures = 0;
+    let exhaustedSubmissions = 0;
     let classificationAttempts = 0;
     let omittedReferences = 0;
 
@@ -808,6 +891,11 @@ async function runSync(
         row.status === "pending" ||
         row.status === "retryable_error" ||
         row.status === "classifying";
+      if (needsClassification && !classificationStillRetryable(row.attemptCount)) {
+        exhaustedSubmissions += 1;
+        pendingSubmissions += 1;
+        continue;
+      }
       if (
         needsClassification &&
         classificationAttempts >= MAX_CLASSIFICATIONS_PER_RUN
@@ -833,15 +921,18 @@ async function runSync(
     // incrementalWindow.
     if (!deferredSubmissions) await writeCursor(db, now);
     const coverageDetail = `${historical.length} source submission(s) were read; ${analyzedSubmissions} matched active current dashboard clients and ${omittedReferences} unresolved or non-current reference(s) were omitted from classification and rankings.`;
-    if (retryableFailures) {
+    if (retryableFailures || exhaustedSubmissions) {
+      const lastError = exhaustedSubmissions
+        ? `Classification stopped after ${MAX_CLASSIFICATION_ATTEMPTS} attempts for some submissions. Those submissions will not be retried automatically.`
+        : "Classification service did not return a usable result; bounded retry pending.";
       await setSourceHealth(
         db,
         INSIGHTS_SOURCE,
         "error",
-        `${coverageDetail} Some matched submissions await a bounded classifier retry. No client action was created.`,
+        `${coverageDetail} ${lastError} No client action was created. Check-in monitoring was not changed.`,
         {
           lastSuccessAt: now,
-          lastError: "Classification service did not return a usable result; bounded retry pending.",
+          lastError,
         }
       );
       return {
@@ -852,7 +943,7 @@ async function runSync(
         pendingSubmissions,
         deferredSubmissions,
         themesStored,
-        message: "Check-in insight coverage completed with bounded classifier retries pending; no client actions were created.",
+        message: lastError,
       };
     }
 
