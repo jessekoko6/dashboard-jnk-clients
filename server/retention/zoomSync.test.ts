@@ -2,6 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { assessZoomScopes, listPastInstances, testZoomConnection } from "../integrations/zoomClient";
 import { syncZoomAttendance } from "./zoomSync";
 
+const mocks = vi.hoisted(() => ({ getDb: vi.fn() }));
+vi.mock("../db", () => ({ getDb: mocks.getDb }));
+
 const env = {
   ZOOM_ACCOUNT_ID: "account",
   ZOOM_CLIENT_ID: "client",
@@ -69,5 +72,34 @@ describe("zoom sync flag", () => {
     });
     await expect(syncZoomAttendance({ fetchImpl, env: {} })).resolves.toMatchObject({ status: "disabled" });
     expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it("reports an invisible allowlisted meeting as an error and does not read participants", async () => {
+    mocks.getDb.mockResolvedValue({
+      select() {
+        throw new Error("unexpected query");
+      },
+    });
+    const fetchImpl = vi.fn(async (url: string) => {
+      if (String(url).includes("oauth/token")) {
+        return jsonResponse({
+          access_token: "token-value",
+          scope: "meeting:read:list_past_instances:admin report:read:list_meeting_participants:admin",
+        });
+      }
+      return jsonResponse({}, 404);
+    });
+    const result = await syncZoomAttendance({
+      fetchImpl,
+      env: { ...env, ZOOM_SYNC_ENABLED: "true" },
+    });
+    expect(result).toMatchObject({
+      status: "error",
+      heldCalls: 0,
+      message: "An allowlisted group call was not visible to this Zoom app. No absence was recorded.",
+    });
+    expect(JSON.stringify(result)).not.toContain("token-value");
+    expect(fetchImpl.mock.calls.some(call => String(call[0]).includes("/past_meetings/83553279771"))).toBe(true);
+    expect(fetchImpl.mock.calls.some(call => String(call[0]).includes("/report/"))).toBe(false);
   });
 });

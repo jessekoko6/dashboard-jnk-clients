@@ -270,6 +270,10 @@ export const retentionApi = {
     ),
   syncGhl: () =>
     callProcedure<GhlRosterSyncResult>("retention.syncGhl", {}, "POST"),
+  syncCheckins: () =>
+    callProcedure<{ status: string; message: string }>("retention.syncCheckins", {}, "POST"),
+  syncZoom: () =>
+    callProcedure<{ status: string; message: string }>("retention.syncZoom", {}, "POST"),
   syncCheckinInsights: (input: { windowDays?: 30 | 90 | 180 }) =>
     callProcedure<unknown>("retention.syncCheckinInsights", input, "POST"),
   trainerizeMessageSetup: () =>

@@ -48,6 +48,26 @@ const ZOOM_JOB = { name: "zoom" as const, everyMs: 6 * 60 * 60 * 1000 };
 
 export type ScheduledJobName = (typeof JOBS)[number]["name"] | "zoom";
 
+/** Zoom is always on the timer. Each tick re-reads ZOOM_SYNC_ENABLED and does nothing until it is exactly true. */
+export function schedulerJobs() {
+  return [...JOBS, ZOOM_JOB];
+}
+
+export function schedulerStatus(result: unknown): string {
+  if (!result || typeof result !== "object") return "finished";
+  const status = (result as { status?: unknown }).status;
+  if (
+    status === "healthy" ||
+    status === "error" ||
+    status === "awaiting_setup" ||
+    status === "disabled" ||
+    status === "configured" ||
+    status === "partial" ||
+    status === "skipped"
+  ) return status;
+  return "finished";
+}
+
 export async function runScheduledJob(name: ScheduledJobName): Promise<{ skipped: boolean; result?: unknown }> {
   if (name === "zoom" && process.env.ZOOM_SYNC_ENABLED !== "true") {
     return { skipped: false, result: { status: "disabled" } };
@@ -84,12 +104,19 @@ async function executeScheduledJob(name: ScheduledJobName): Promise<unknown> {
 }
 
 export function startScheduler() {
-  if (process.env.SCHEDULER_ENABLED === "false") return;
-  const jobs = process.env.ZOOM_SYNC_ENABLED === "true" ? [...JOBS, ZOOM_JOB] : [...JOBS];
+  if (process.env.SCHEDULER_ENABLED === "false") {
+    console.log("[scheduler] off");
+    return;
+  }
+  const jobs = schedulerJobs();
+  console.log(`[scheduler] on zoom=${process.env.ZOOM_SYNC_ENABLED === "true" ? "on" : "off"}`);
   jobs.forEach((job, index) => {
     const tick = () => {
-      void runScheduledJob(job.name).catch(error => {
-        console.error(`[scheduler] ${job.name} failed`, error instanceof Error ? error.message : error);
+      void runScheduledJob(job.name).then(outcome => {
+        const status = outcome.skipped ? "skipped" : schedulerStatus(outcome.result);
+        console.log(`[scheduler] ${job.name} ${status}`);
+      }).catch(error => {
+        console.error(`[scheduler] ${job.name} failed`, safeSchedulerError(error));
       });
     };
     setTimeout(() => {
@@ -97,4 +124,10 @@ export function startScheduler() {
       setInterval(tick, job.everyMs);
     }, (index + 1) * 20_000);
   });
+}
+
+function safeSchedulerError(error: unknown): string {
+  const message = error instanceof Error ? error.message : "failed";
+  if (/mysql:|bearer|token|secret|password|authorization/i.test(message)) return "failed";
+  return message.replace(/[\r\n]+/g, " ").slice(0, 160);
 }
