@@ -1115,30 +1115,6 @@ function aggregateThemes(
     .sort((left, right) => right.count - left.count || left.label.localeCompare(right.label));
 }
 
-export function demoCheckinInsights(windowDays = 30): CheckinInsightsData {
-  const now = new Date();
-  return {
-    sourceStatus: {
-      id: INSIGHTS_SOURCE,
-      name: "GHL check-in feedback insights",
-      status: "demo",
-      lastSuccessAt: null,
-      description: "Fictional demo only. No live survey submissions or client records are shown.",
-    },
-    window: {
-      startAt: new Date(now.getTime() - windowDays * DAY_MS).toISOString(),
-      endAt: now.toISOString(),
-    },
-    analyzedSubmissions: 0,
-    classifiedSubmissions: 0,
-    pendingSubmissions: 0,
-    concerns: [],
-    working: [],
-    contextNote:
-      "This is fictional empty demo data. Live insight evidence requires Head Coach access; this demo contains no response text or source/contact identifiers.",
-  };
-}
-
 /** Head Coach-only tRPC routing calls this function for live aggregate data. */
 export async function getLiveCheckinInsights(
   windowDays: 30 | 90 | 180

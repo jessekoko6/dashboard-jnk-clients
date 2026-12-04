@@ -62,7 +62,7 @@ export default function CaseDetailPage() {
   const detail = useQuery({
     queryKey: retentionKeys.detail(mode, id, authIdentity),
     queryFn: () => retentionApi.detail({ mode, id }),
-    enabled: Boolean(id) && (mode === "demo" || hasLiveAccess),
+    enabled: Boolean(id) && hasLiveAccess,
     retry: false,
   });
 
@@ -183,9 +183,7 @@ export default function CaseDetailPage() {
         <div className="preview-lock">
           <ShieldAlert size={16} aria-hidden="true" />
           <span>
-            {mode === "demo"
-              ? "Sample actions are preview-only and never save."
-              : "Live changes require server-approved access."}
+            Live changes require server-approved access.
           </span>
         </div>
       ) : null}
@@ -676,8 +674,7 @@ function LiveSignInPrompt() {
     <section className="restricted-panel">
       <h2>Sign in to open a live case</h2>
       <p>
-        Sample case review stays available without login. Live client evidence
-        requires your approved Google account.
+        Client evidence requires your approved Google account.
       </p>
     </section>
   );

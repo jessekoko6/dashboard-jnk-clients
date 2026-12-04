@@ -5,7 +5,6 @@ import type { TrpcContext } from "../_core/context";
 import {
   browserSafeInsightData,
   currentGhlContactOwnerName,
-  demoCheckinInsights,
   parseCheckinInsightClassification,
   shareOfAnalyzedSubmissions,
   suggestionIdeas,
@@ -155,29 +154,13 @@ describe("check-in insight browser API shape", () => {
     ]);
   });
 
-  it("returns explicitly fictional empty demo data without clients, excerpts, or identifiers", () => {
-    const demo = demoCheckinInsights(30);
-    expect(demo.sourceStatus.status).toBe("demo");
-    expect(demo.concerns).toEqual([]);
-    expect(demo.working).toEqual([]);
-    expect(demo.contextNote).toMatch(/fictional empty demo/i);
-    const serialized = JSON.stringify(demo);
-    expect(serialized).not.toContain("clients");
-    expect(serialized).not.toContain("excerpt");
-    expect(serialized).not.toContain("sourceSubmissionId");
-  });
 });
 
 describe("check-in insight access", () => {
   const anonymousContext = { user: null } as TrpcContext;
 
-  it("allows fictional demo access but denies unauthenticated live Insights before any source query", async () => {
+  it("denies unauthenticated insights before any source query", async () => {
     const caller = appRouter.createCaller(anonymousContext);
-    await expect(caller.retention.insights({ mode: "demo", windowDays: 30 })).resolves.toMatchObject({
-      sourceStatus: { status: "demo" },
-      concerns: [],
-      working: [],
-    });
     await expect(caller.retention.insights({ mode: "live", windowDays: 30 })).rejects.toMatchObject({
       code: "UNAUTHORIZED",
     });

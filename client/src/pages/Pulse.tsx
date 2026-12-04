@@ -21,39 +21,32 @@ import { toast } from "sonner";
 const STATUSES: Array<RiskLevel | "all"> = ["all", "RED", "YELLOW", "GREEN", "INSUFFICIENT DATA"];
 
 export default function PulsePage() {
-  const { mode, auth, access, demoView, demoCoachId, isHeadCoach, authIdentity } = useRetentionWorkspace();
+  const { mode, auth, access, isHeadCoach, authIdentity } = useRetentionWorkspace();
   const queryClient = useQueryClient();
   const [coachFilter, setCoachFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState<RiskLevel | "all">("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const input = useMemo<PulseInput>(() => {
-    if (mode === "live") return { mode };
-    return {
-      mode,
-      view: demoView,
-      ...(demoView === "coach" && demoCoachId ? { coachId: demoCoachId } : {}),
-    };
-  }, [demoCoachId, demoView, mode]);
+  const input = useMemo<PulseInput>(() => ({ mode }), [mode]);
   const identity = authIdentity;
   const pulse = useQuery({
     queryKey: retentionKeys.pulse(input, identity),
     queryFn: () => retentionApi.pulse(input),
-    enabled: mode === "demo" || (access.isSuccess && access.data?.role !== "pending"),
+    enabled: access.isSuccess && access.data?.role !== "pending",
     retry: false,
   });
   const detailInput = { ...input, clientId: selectedId ?? "" };
   const detail = useQuery({
     queryKey: retentionKeys.pulseClient(input.mode, detailInput.clientId, input.view, input.coachId, identity),
     queryFn: () => retentionApi.pulseClient(detailInput),
-    enabled: Boolean(selectedId) && (mode === "demo" || (access.isSuccess && access.data?.role !== "pending")),
+    enabled: Boolean(selectedId) && access.isSuccess && access.data?.role !== "pending",
     retry: false,
   });
 
-  if (mode === "live" && auth.loading) return <LoadingState label="Checking live access" />;
-  if (mode === "live" && !auth.isAuthenticated && !auth.loading) return <LiveSignInPrompt />;
-  if (mode === "live" && access.data?.role === "pending") return <AccessPending />;
-  if (mode === "live" && access.isLoading) return <LoadingState label="Checking live access" />;
-  if (mode === "live" && access.isError) {
+  if (auth.loading) return <LoadingState label="Checking live access" />;
+  if (!auth.isAuthenticated && !auth.loading) return <LiveSignInPrompt />;
+  if (access.data?.role === "pending") return <AccessPending />;
+  if (access.isLoading) return <LoadingState label="Checking live access" />;
+  if (access.isError) {
     return <ErrorState title="Could not check access" detail={errorText(access.error)} onRetry={() => void access.refetch()} />;
   }
   if (pulse.isLoading || !pulse.data) {
@@ -256,7 +249,7 @@ function PulsePanel({
           <input name="followUpDue" type="date" disabled={!canSave || pending} />
         </label>
         <button className="button button-primary" type="submit" disabled={!canSave || pending}>
-          {canSave ? "Save note" : "Sample mode does not save notes"}
+          {canSave ? "Save note" : "Sign in to save a note"}
         </button>
       </form>
       {detail?.notes.length ? (
@@ -283,7 +276,7 @@ function LiveSignInPrompt() {
   return (
     <section className="restricted-panel">
       <h2>Sign in to see your clients</h2>
-      <p>Sample data stays available without login. Live records require your approved Google account.</p>
+      <p>Client records require your approved Google account.</p>
     </section>
   );
 }

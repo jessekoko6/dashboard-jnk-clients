@@ -10,7 +10,6 @@ import {
   approvedResponseRowsForPersistence,
   approvedResponsesForTheme,
   browserSafeInsightData,
-  demoCheckinInsights,
 } from "./checkinInsights";
 
 describe("approved check-in response evidence", () => {
@@ -145,15 +144,6 @@ describe("approved check-in response evidence", () => {
     ]) {
       expect(serialized).not.toContain(forbidden);
     }
-  });
-
-  it("excludes response text from the fictional demo payload", () => {
-    const demo = demoCheckinInsights(30);
-    expect(demo.sourceStatus.status).toBe("demo");
-    expect(demo.concerns).toEqual([]);
-    expect(demo.working).toEqual([]);
-    expect(JSON.stringify(demo)).not.toContain("responseText");
-    expect(JSON.stringify(demo)).not.toContain("fixture exact approved response");
   });
 
   it("denies unauthenticated live insight access before data retrieval", async () => {

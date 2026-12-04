@@ -31,7 +31,7 @@ export type PulseDetail = PulseRow & {
 };
 
 export type PulsePage = {
-  mode: "demo" | "live";
+  mode: "live";
   role: Extract<AppRole, "head_coach" | "coach">;
   rows: PulseRow[];
   coaches: { id: string; name: string }[];

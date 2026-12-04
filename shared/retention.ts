@@ -1,6 +1,6 @@
 export type RiskLevel = "GREEN" | "YELLOW" | "RED" | "INSUFFICIENT DATA";
 export type CaseStatus = "Newly flagged" | "Outreach required" | "Awaiting response" | "Follow-up required" | "Improving" | "Resolved" | "Escalated";
-export type DataMode = "demo" | "live";
+export type DataMode = "live";
 export type Cadence = "weekly" | "biweekly" | "monthly" | "unknown";
 export type AppRole = "head_coach" | "coach" | "pending";
 
@@ -58,7 +58,7 @@ export interface RetentionCase {
 }
 export interface CaseDetail extends RetentionCase { cycles: CheckInCycle[]; interventions: Intervention[]; }
 export interface CoachOption { id: string; name: string; email?: string | null; }
-export interface SourceHealth { id: string; name: string; status: "demo" | "awaiting_setup" | "configured" | "healthy" | "stale" | "error"; lastSuccessAt: string | null; description: string; error?: string | null; }
+export interface SourceHealth { id: string; name: string; status: "awaiting_setup" | "configured" | "healthy" | "stale" | "error"; lastSuccessAt: string | null; description: string; error?: string | null; }
 export interface FollowUpTask { id: string; caseId: string; clientName: string; coachName: string; dueAt: string; title: string; status: "due" | "upcoming" | "done"; }
 export interface ReportMetric { label: string; value: number | null; denominator?: number | null; unit?: string; explanation: string; }
 export type FeedbackLens = 'concern' | 'working';

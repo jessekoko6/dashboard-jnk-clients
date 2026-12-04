@@ -32,25 +32,22 @@ export function ModeNotice({
   mode,
   children,
 }: {
-  mode: "demo" | "live";
+  mode: "live";
   children?: ReactNode;
 }) {
   return (
     <div
       className={cn(
         "mode-notice",
-        mode === "demo" ? "mode-notice-demo" : "mode-notice-live"
+        "mode-notice-live"
       )}
       role="status"
     >
       <Info size={16} aria-hidden="true" />
       <div>
-        <strong>{mode === "demo" ? "SAMPLE DATA" : "LIVE MODE"}</strong>
+        <strong>LIVE MODE</strong>
         <span>
-          {children ??
-            (mode === "demo"
-              ? " Fictional demonstration only. No live client messages will be sent."
-              : " Access and client data are determined by the server.")}
+          {children ?? " Access and client data are determined by the server."}
         </span>
       </div>
     </div>
