@@ -76,9 +76,8 @@ const LABELS: Record<ScoreCategoryId, string> = {
 };
 
 const NOT_CONNECTED: Record<Exclude<ScoreCategoryId, "checkins" | "zoom" | "communication">, string> = {
-  workouts:
-    "Not connected. Stored Trainerize rows are tracked-versus-still-scheduled counts for a rotating subset, not completed versus programmed for every client.",
-  habits: "Not connected. No habit source is wired.",
+  workouts: "Not connected. No fresh Trainerize workout count is stored for this client.",
+  habits: "Not connected. The calendar read did not include habit items for this client.",
   progress: "Not connected. No weekly-average or goal source is wired.",
   community: "Not connected. No community activity source is wired.",
 };

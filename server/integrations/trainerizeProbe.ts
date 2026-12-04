@@ -14,6 +14,7 @@ import { isEligibleForActiveRetentionWork } from "../retention/service";
 const TRAINERIZE_BASE = "https://api.trainerize.com/v03";
 const ROSTER_PATH = "/user/getClientList";
 const CALENDAR_PATH = "/calendar/getList";
+const PLAN_PATH = "/trainingPlan/getList";
 const WINDOW_DAYS = 14;
 
 export type ProbeSlice = {
@@ -26,6 +27,7 @@ export type ProbeSlice = {
 };
 
 export type TrainerizeDataProbe = {
+  workouts: ProbeSlice;
   nutrition: ProbeSlice;
   habits: ProbeSlice;
   programPhase: ProbeSlice;
@@ -48,7 +50,7 @@ function failed(httpStatus: number | null): ProbeSlice {
 }
 
 function unavailableProbe(): TrainerizeDataProbe {
-  return { nutrition: notAvailable(), habits: notAvailable(), programPhase: notAvailable() };
+  return { workouts: notAvailable(), nutrition: notAvailable(), habits: notAvailable(), programPhase: notAvailable() };
 }
 
 export function summarizeTrainerizeProbe(input: {
@@ -56,12 +58,17 @@ export function summarizeTrainerizeProbe(input: {
   user: Record<string, unknown> | null;
   calendarStatus: number | null;
   calendar: unknown;
+  planStatus?: number | null;
+  plans?: unknown;
   dateRange: { start: string; end: string };
 }): TrainerizeDataProbe {
-  const programPhase = phaseSlice(input.user, input.rosterStatus);
+  const programPhase = input.planStatus === undefined
+    ? phaseSlice(input.user, input.rosterStatus)
+    : planSlice(input.plans, input.planStatus);
+  const workouts = calendarSlice(input.calendar, input.calendarStatus, input.dateRange, "workout");
   const nutrition = calendarSlice(input.calendar, input.calendarStatus, input.dateRange, "nutrition");
   const habits = calendarSlice(input.calendar, input.calendarStatus, input.dateRange, "habit");
-  return { nutrition, habits, programPhase };
+  return { workouts, nutrition, habits, programPhase };
 }
 
 function phaseSlice(user: Record<string, unknown> | null, httpStatus: number | null): ProbeSlice {
@@ -93,11 +100,37 @@ function phaseFieldNames(user: Record<string, unknown>): string[] {
   return [...names].sort().slice(0, 40);
 }
 
+const PLAN_FIELDS = new Set(["id", "name", "startDate", "endDate", "duration", "durationType"]);
+
+function planSlice(plans: unknown, httpStatus: number | null): ProbeSlice {
+  if (httpStatus === null) return notAvailable();
+  if (httpStatus !== 200) return failed(httpStatus);
+  if (!plans || typeof plans !== "object" || Array.isArray(plans)) return failed(httpStatus);
+  const list = (plans as { plans?: unknown }).plans;
+  if (!Array.isArray(list)) return notAvailable(httpStatus);
+  const fieldNames = new Set<string>();
+  for (const plan of list) {
+    if (!plan || typeof plan !== "object" || Array.isArray(plan)) continue;
+    for (const key of Object.keys(plan)) {
+      if (PLAN_FIELDS.has(key)) fieldNames.add(key);
+    }
+  }
+  if (!fieldNames.size) return notAvailable(httpStatus);
+  return {
+    result: "ok",
+    httpStatus,
+    fieldNames: [...fieldNames].sort(),
+    recordCount: list.length,
+    dayCount: null,
+    dateRange: null,
+  };
+}
+
 function calendarSlice(
   calendar: unknown,
   httpStatus: number | null,
   dateRange: { start: string; end: string },
-  kind: "nutrition" | "habit"
+  kind: "nutrition" | "habit" | "workout"
 ): ProbeSlice {
   if (httpStatus === null) return notAvailable();
   if (httpStatus !== 200) return failed(httpStatus);
@@ -137,12 +170,13 @@ function calendarDays(calendar: unknown): { date: string; items: Record<string, 
   });
 }
 
-function itemKind(item: Record<string, unknown>): "nutrition" | "habit" | null {
+function itemKind(item: Record<string, unknown>): "nutrition" | "habit" | "workout" | null {
   const type = typeof item.type === "string" ? item.type : "";
   if (!/^[A-Za-z][A-Za-z0-9_-]{0,40}$/.test(type)) return null;
   const lower = type.toLowerCase();
+  if (lower.startsWith("workout")) return "workout";
   if (lower.includes("habit")) return "habit";
-  if (lower.includes("nutrition") || lower.includes("meal") || lower.includes("macro")) return "nutrition";
+  if (lower.includes("nutrition") || lower === "meal" || lower.startsWith("meal")) return "nutrition";
   return null;
 }
 
@@ -177,6 +211,7 @@ export async function probeTrainerizeData(
   const user = matchUser(roster.body, query, match);
   if (roster.status !== 200 || !user) {
     return {
+      workouts: notAvailable(),
       nutrition: notAvailable(),
       habits: notAvailable(),
       programPhase: roster.status === 200 ? notAvailable(roster.status) : failed(roster.status),
@@ -190,7 +225,7 @@ export async function probeTrainerizeData(
   const idOk = match.trainerizeId ? String(user.id ?? "") === match.trainerizeId : false;
   const emailMatches = Boolean(match.email && userEmail && userEmail === match.email);
   if (!emailOk || (!emailMatches && !idOk) || !Number.isInteger(userId) || userId <= 0) {
-    return { nutrition: notAvailable(), habits: notAvailable(), programPhase: notAvailable(roster.status) };
+    return { workouts: notAvailable(), nutrition: notAvailable(), habits: notAvailable(), programPhase: notAvailable(roster.status) };
   }
 
   const calendar = await trainerizeRead(fetchImpl, env, CALENDAR_PATH, {
@@ -200,11 +235,14 @@ export async function probeTrainerizeData(
     unitDistance: "miles",
     unitWeight: "lbs",
   });
+  const plans = await trainerizeRead(fetchImpl, env, PLAN_PATH, { userid: userId });
   return summarizeTrainerizeProbe({
     rosterStatus: roster.status,
     user,
     calendarStatus: calendar.status,
     calendar: calendar.body,
+    planStatus: plans.status,
+    plans: plans.body,
     dateRange,
   });
 }
@@ -229,7 +267,7 @@ async function trainerizeRead(
   path: string,
   payload: Record<string, unknown>
 ): Promise<{ status: number | null; body: unknown }> {
-  if (path !== ROSTER_PATH && path !== CALENDAR_PATH) return { status: null, body: null };
+  if (path !== ROSTER_PATH && path !== CALENDAR_PATH && path !== PLAN_PATH) return { status: null, body: null };
   const token = env.TRAINERIZE_API_TOKEN ?? "";
   const groupId = env.TRAINERIZE_GROUP_ID ?? "";
   if (!token || !groupId) return { status: null, body: null };

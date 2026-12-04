@@ -14,6 +14,7 @@ import {
 import { CLIENT_SCORE_CONFIG, communicationScoreEnabled } from "@shared/scoreConfig";
 import { pulseSummary, toPulseRow, type PulseDetail, type PulseNote, type PulsePage } from "@shared/pulse";
 import {
+  retentionActivityAggregates,
   retentionCases,
   retentionCheckinCycles,
   retentionClients,
@@ -31,8 +32,13 @@ import type { LiveAccess } from "./access";
 import { isEligibleForActiveRetentionWork } from "./service";
 import { hasConfirmedSeriousIntent, hasWorseningCorroboration, consecutiveScheduledMisses } from "./rules";
 import { easternDate } from "./zoomSchedule";
+import { activityRatio } from "../integrations/trainerizeCalendar";
 
 type Database = NonNullable<Awaited<ReturnType<typeof getDb>>>;
+
+function latestActivity<T extends { observedAt: Date }>(rows: T[]): T | null {
+  return rows.sort((left, right) => right.observedAt.getTime() - left.observedAt.getTime())[0] ?? null;
+}
 
 function requireDb(db: Database | null): Database {
   if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database is unavailable." });
@@ -99,7 +105,7 @@ async function loadPulse(access: LiveAccess): Promise<PulseDetail[]> {
     : active.filter(client => pulseVisibleTo({ role: "coach", coachId: access.coachId }, client));
   if (!clients.length) return [];
   const ids = clients.map(client => client.id);
-  const [cycles, cases, evidence, interventions, notes, zoomRows, health, names, messageTimes] = await Promise.all([
+  const [cycles, cases, evidence, interventions, notes, zoomRows, activityRows, health, names, messageTimes] = await Promise.all([
     db.select().from(retentionCheckinCycles).where(inArray(retentionCheckinCycles.clientId, ids)),
     db.select({
       clientId: retentionCases.clientId,
@@ -118,6 +124,10 @@ async function loadPulse(access: LiveAccess): Promise<PulseDetail[]> {
     }).from(retentionInterventions).where(inArray(retentionInterventions.clientId, ids)),
     db.select().from(retentionOutreachNotes).where(inArray(retentionOutreachNotes.clientId, ids)),
     db.select().from(retentionZoomAttendance).where(inArray(retentionZoomAttendance.clientId, ids)),
+    db.select().from(retentionActivityAggregates).where(and(
+      inArray(retentionActivityAggregates.clientId, ids),
+      eq(retentionActivityAggregates.source, "trainerize"),
+    )),
     db.select().from(retentionSourceHealth).where(eq(retentionSourceHealth.source, "zoom")).limit(1),
     coachNames(db, [...new Set(clients.map(client => client.coachId))]),
     communicationScoreEnabled()
@@ -167,9 +177,21 @@ async function loadPulse(access: LiveAccess): Promise<PulseDetail[]> {
     const lastMessage = latestTime(
       messageTimes.filter(row => row.clientId === client.id).map(row => row.messageAt)
     );
+    const activity = latestActivity(activityRows.filter(row => row.clientId === client.id));
+    const activityFresh = Boolean(activity && Date.now() - activity.observedAt.getTime() <= CLIENT_SCORE_CONFIG.workoutsWindowDays * 86_400_000);
     const scoreInput: ScoreInput = {
-      workouts: { connected: false },
-      habits: { connected: false },
+      workouts: activityRatio({
+        fresh: activityFresh,
+        seen: Boolean(activity),
+        completed: activity?.trackedWorkouts ?? 0,
+        programmed: (activity?.trackedWorkouts ?? 0) + (activity?.pastScheduledWorkouts ?? 0),
+      }),
+      habits: activityRatio({
+        fresh: activityFresh,
+        seen: Boolean(activity?.habitsSeen),
+        completed: activity?.habitsTracked ?? 0,
+        programmed: (activity?.habitsTracked ?? 0) + (activity?.habitsPastScheduled ?? 0),
+      }),
       checkins,
       zoom: zoomFactsForScore({
         fresh,
