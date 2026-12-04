@@ -25,7 +25,6 @@ import {
   type UseQueryResult,
 } from "@tanstack/react-query";
 import {
-  CheckCircle2,
   Database,
   LoaderCircle,
   RefreshCw,
@@ -143,18 +142,12 @@ export default function SettingsPage() {
           <ShieldCheck size={20} aria-hidden="true" />
           <div>
             <strong>
-              {mode === "demo"
-                ? "Read-only sample setup"
-                : isHeadCoach
-                  ? "Head Coach controls"
-                  : "Coach access"}
+              {isHeadCoach ? "Head Coach controls" : "Coach access"}
             </strong>
             <span>
-              {mode === "demo"
-                ? "Settings examples are fictional and cannot change a live connection."
-                : isHeadCoach
-                  ? "Live source actions and access mappings are server-authorized."
-                  : "Source actions and team access are restricted to the Head Coach."}
+              {isHeadCoach
+                ? "Live source actions and access mappings are server-authorized."
+                : "Source actions and team access are restricted to the Head Coach."}
             </span>
           </div>
         </div>
@@ -200,9 +193,7 @@ export default function SettingsPage() {
       {mode === "live" && isHeadCoach ? <WebhookSetup /> : null}
       <TrainerizeMessageSetup />
 
-      {mode === "demo" ? (
-        <DemoSettings />
-      ) : isHeadCoach ? (
+      {isHeadCoach ? (
         <TeamSettings
           team={team}
           sourceOwners={sourceOwners}
@@ -521,35 +512,6 @@ function TeamSettings({
   );
 }
 
-function DemoSettings() {
-  return (
-    <section className="settings-section demo-settings">
-      <div className="section-heading">
-        <div>
-          <p className="eyebrow">SAMPLE ACCESS</p>
-          <h2>How live access works</h2>
-        </div>
-        <CheckCircle2 size={19} aria-hidden="true" />
-      </div>
-      <p>
-        In Live mode, a signed-in account is checked against server-managed
-        memberships. Head Coach controls are not exposed by changing the sample
-        perspective; unapproved accounts remain access-pending.
-      </p>
-      <div className="settings-rule-list">
-        <span>Sample status does not configure an integration.</span>
-        <span>
-          Trainerize is read-only and can only be synchronized by an authorized
-          Head Coach in Live mode.
-        </span>
-        <span>
-          No public demo route provisions a setup key or reveals a secret.
-        </span>
-      </div>
-    </section>
-  );
-}
-
 function CoachSettings() {
   return (
     <section className="settings-section">
@@ -601,8 +563,7 @@ function LiveSignInPrompt() {
     <section className="restricted-panel">
       <h2>Sign in to review live settings</h2>
       <p>
-        Source health and team access are protected in Live mode. Sample
-        settings remain safe to review without login.
+        Source health and team access require your approved Google account.
       </p>
     </section>
   );

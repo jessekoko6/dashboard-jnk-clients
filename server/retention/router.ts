@@ -10,7 +10,6 @@ import {
 import { getDb } from "../db";
 import { protectedProcedure, publicProcedure, router } from "../_core/trpc";
 import { requireHeadCoach, requireLiveStaff, resolveLiveAccess } from "./access";
-import { getDemoDashboard, getDemoDetail, getDemoDraft } from "./demo";
 import { generateCoachDraft } from "./draft";
 import { syncTrainerizeReadOnly } from "../integrations/trainerize";
 import {
@@ -23,7 +22,6 @@ import {
   updateLiveCase,
 } from "./service";
 import {
-  demoCheckinInsights,
   getLiveCheckinInsights,
   syncCheckinInsights,
 } from "./checkinInsights";
@@ -42,7 +40,7 @@ import { syncZoomAttendance } from "./zoomSync";
 import { probeTrainerizeData } from "../integrations/trainerizeProbe";
 
 const id = z.string().trim().min(1).max(80);
-const mode = z.enum(["demo", "live"]);
+const mode = z.literal("live");
 const status = z.enum(CASE_STATUSES);
 const optionalIso = z.string().datetime({ offset: true }).nullable().optional();
 const insightWindowDays = z.union([z.literal(30), z.literal(90), z.literal(180)]);
@@ -63,7 +61,6 @@ export const retentionRouter = router({
   dashboard: publicProcedure
     .input(z.object({ mode, view: z.enum(["head", "coach"]).optional(), coachId: id.optional() }).strict())
     .query(async ({ ctx, input }) => {
-      if (input.mode === "demo") return getDemoDashboard({ view: input.view, coachId: input.coachId });
       const access = await requireLiveStaff(ctx.user);
       return getLiveDashboard(access, { view: input.view, coachId: input.coachId });
     }),
@@ -71,11 +68,6 @@ export const retentionRouter = router({
   detail: publicProcedure
     .input(z.object({ mode, id }).strict())
     .query(async ({ ctx, input }) => {
-      if (input.mode === "demo") {
-        const detail = getDemoDetail(input.id);
-        if (!detail) throw new Error("Fictional demo case not found.");
-        return detail;
-      }
       return getLiveCaseDetail(await requireLiveStaff(ctx.user), input.id);
     }),
 
@@ -104,11 +96,6 @@ export const retentionRouter = router({
   generateDraft: publicProcedure
     .input(z.object({ mode, caseId: id }).strict())
     .mutation(async ({ ctx, input }) => {
-      if (input.mode === "demo") {
-        const result = getDemoDraft(input.caseId);
-        if (!result) throw new Error("Fictional demo case not found.");
-        return result;
-      }
       return generateCoachDraft(await requireLiveStaff(ctx.user), input.caseId);
     }),
 
@@ -120,7 +107,6 @@ export const retentionRouter = router({
     )
     .query(async ({ ctx, input }) => {
       const windowDays = input.windowDays ?? 30;
-      if (input.mode === "demo") return demoCheckinInsights(windowDays);
       // Attribution, excerpts, and owner-level counts are intentionally only
       // materialized after this server-side Head Coach authorization check.
       await requireHeadCoach(ctx.user);
@@ -243,7 +229,6 @@ export const retentionRouter = router({
   pulse: publicProcedure
     .input(z.object({ mode, view: z.enum(["head", "coach"]).optional(), coachId: id.optional() }).strict())
     .query(async ({ ctx, input }) => {
-      if (input.mode === "demo") return getPulseForMode(null, input);
       return getPulseForMode(await requireLiveStaff(ctx.user), input);
     }),
 
@@ -255,7 +240,6 @@ export const retentionRouter = router({
       coachId: id.optional(),
     }).strict())
     .query(async ({ ctx, input }) => {
-      if (input.mode === "demo") return getPulseClientForMode(null, input);
       return getPulseClientForMode(await requireLiveStaff(ctx.user), input);
     }),
 

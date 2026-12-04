@@ -16,7 +16,6 @@ import {
   type ScoreInput,
 } from "@shared/clientScore";
 import { hasConfirmedSeriousIntent, hasWorseningCorroboration } from "./rules";
-import { getDemoPulse, getDemoPulseClient } from "./pulseDemo";
 
 const connected = {
   workouts: { connected: true, completed: 8, programmed: 8 },
@@ -311,19 +310,4 @@ describe("pulse order and scope", () => {
     expect(rows.find(row => row.coachId === UNASSIGNED_COACH_ID)?.clientName).toBe("Noor");
   });
 
-  it("previews fictional pulse rows without leaking the unassigned client to a coach", () => {
-    expect(getDemoPulse().rows.map(row => `${row.clientName}:${row.band}:${row.score ?? "none"}`)).toEqual([
-      "Rowan Ellis (Fictional):RED:0",
-      "Jules Park (Fictional):YELLOW:67",
-      "Casey Nguyen (Fictional):YELLOW:78",
-      "Sam Ibarra (Fictional):GREEN:100",
-      "Noor Adel (Fictional):INSUFFICIENT DATA:none",
-    ]);
-    expect(getDemoPulse({ view: "coach", coachId: "demo-coach-ava" }).rows.map(row => row.clientId).sort()).toEqual([
-      "demo-pulse-green",
-      "demo-pulse-red",
-    ]);
-    expect(getDemoPulseClient("demo-pulse-gap", { view: "coach", coachId: "demo-coach-ava" })).toBeNull();
-    expect(getDemoPulse().rows.find(row => row.unassigned)?.coachName).toBe("Unassigned · Head Coach review");
-  });
 });

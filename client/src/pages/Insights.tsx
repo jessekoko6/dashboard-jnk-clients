@@ -38,7 +38,6 @@ const windowOptions: Array<{ value: InsightsWindowDays; label: string }> = [
 export default function InsightsPage() {
   const {
     mode,
-    demoView,
     auth,
     authIdentity,
     access,
@@ -47,15 +46,13 @@ export default function InsightsPage() {
   } = useRetentionWorkspace();
   const [windowDays, setWindowDays] = useState<InsightsWindowDays>(180);
 
-  const isSampleHeadCoach = mode === "demo" && demoView === "head";
   const hasCurrentHeadCoachAccess =
-    mode === "live" &&
     auth.isAuthenticated &&
     !auth.loading &&
     Boolean(authIdentity) &&
     access.isSuccess &&
     isHeadCoach;
-  const canViewInsights = isSampleHeadCoach || hasCurrentHeadCoachAccess;
+  const canViewInsights = hasCurrentHeadCoachAccess;
   const insights = useQuery({
     queryKey: retentionKeys.insights({ mode, windowDays }, authIdentity),
     queryFn: () => retentionApi.insights({ mode, windowDays }),
@@ -96,10 +93,7 @@ export default function InsightsPage() {
 
   if (!canViewInsights)
     return (
-      <RestrictedInsights
-        mode={mode}
-        pending={access.data?.role === "pending"}
-      />
+      <RestrictedInsights pending={access.data?.role === "pending"} />
     );
 
   if (insights.isLoading)
@@ -488,24 +482,16 @@ function LiveSignInPrompt() {
 }
 
 function RestrictedInsights({
-  mode,
   pending,
 }: {
-  mode: "demo" | "live";
   pending: boolean;
 }) {
-  const title =
-    mode === "demo"
-      ? "Switch the sample perspective to Head Coach"
-      : pending
-        ? "Live insights access is pending"
-        : "Check-in insights are Head Coach-only";
-  const detail =
-    mode === "demo"
-      ? "Fictional insights can be reviewed only from the Head Coach sample perspective. No live data has been requested."
-      : pending
-        ? "This signed-in account does not yet have approved Head Coach access. No themes or client names have been loaded."
-        : "Coaches can work with their scoped cases, but written-feedback insights are reserved for an approved Head Coach. No themes or client names have been loaded.";
+  const title = pending
+    ? "Live insights access is pending"
+    : "Check-in insights are Head Coach-only";
+  const detail = pending
+    ? "This signed-in account does not yet have approved Head Coach access. No themes or client names have been loaded."
+    : "Coaches can work with their scoped cases, but written-feedback insights are reserved for an approved Head Coach. No themes or client names have been loaded.";
 
   return (
     <section className="restricted-panel">

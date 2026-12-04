@@ -28,11 +28,6 @@ export function RetentionShell({ children }: { children: ReactNode }) {
     auth,
     dashboard,
     mode,
-    setMode,
-    demoView,
-    setDemoView,
-    demoCoachId,
-    setDemoCoachId,
     access,
     isHeadCoach,
     authIdentity,
@@ -40,15 +35,14 @@ export function RetentionShell({ children }: { children: ReactNode }) {
   } = useRetentionWorkspace();
 
   const title = pageTitle(location);
-  const canChooseDemoCoach = mode === "demo" && dashboard.data?.coaches.length;
   const accessLabel =
-    mode === "demo"
-      ? `${demoView === "head" ? "Head Coach" : "Coach"} perspective · Demo`
-      : access.data?.role === "head_coach"
-        ? "Head Coach · Live"
-        : access.data?.role === "coach"
-          ? "Coach · Live"
-          : "Live access pending";
+    access.data?.role === "head_coach"
+      ? "Head Coach"
+      : access.data?.role === "coach"
+        ? "Coach"
+        : auth.isAuthenticated
+          ? "Access pending"
+          : "Sign in";
 
   const nav = (mobile = false) => (
     <nav
@@ -59,8 +53,7 @@ export function RetentionShell({ children }: { children: ReactNode }) {
         .filter(
           item =>
             item.path !== "/messages" ||
-            (mode === "live" &&
-              isHeadCoach &&
+            (isHeadCoach &&
               access.isSuccess &&
               auth.isAuthenticated &&
               !auth.loading &&
@@ -165,60 +158,9 @@ export function RetentionShell({ children }: { children: ReactNode }) {
             <h1>{title}</h1>
           </div>
           <div className="header-actions">
-            <div className="mode-switch" role="group" aria-label="Data mode">
-              <button
-                className={mode === "demo" ? "mode-switch-active" : ""}
-                onClick={() => setMode("demo")}
-              >
-                Sample
-              </button>
-              <button
-                className={mode === "live" ? "mode-switch-active" : ""}
-                onClick={() => setMode("live")}
-              >
-                Live
-              </button>
-            </div>
-            {mode === "demo" ? (
-              <div
-                className="demo-perspective"
-                aria-label="Sample data perspective"
-              >
-                <label htmlFor="demo-view">View</label>
-                <select
-                  id="demo-view"
-                  value={demoView}
-                  onChange={event => {
-                    const nextView = event.target.value as "head" | "coach";
-                    setDemoView(nextView);
-                    if (nextView === "coach" && !demoCoachId) {
-                      setDemoCoachId(dashboard.data?.coaches[0]?.id);
-                    }
-                  }}
-                >
-                  <option value="head">Head Coach</option>
-                  <option value="coach">Sample Coach</option>
-                </select>
-                {demoView === "coach" && canChooseDemoCoach ? (
-                  <select
-                    aria-label="Sample coach"
-                    value={demoCoachId ?? ""}
-                    onChange={event =>
-                      setDemoCoachId(event.target.value || undefined)
-                    }
-                  >
-                    <option value="">Assigned sample queue</option>
-                    {dashboard.data?.coaches.map(coach => (
-                      <option key={coach.id} value={coach.id}>
-                        {coach.name}
-                      </option>
-                    ))}
-                  </select>
-                ) : null}
-              </div>
-            ) : !auth.isAuthenticated ? (
+            {!auth.isAuthenticated ? (
               <button className="button button-primary" onClick={startLogin}>
-                Sign in for live
+                Sign in
               </button>
             ) : (
               <div className="identity-block">
@@ -242,9 +184,7 @@ export function RetentionShell({ children }: { children: ReactNode }) {
         </header>
 
         <ModeNotice mode={mode}>
-          {mode === "demo"
-            ? " Fictional sample records for demonstration. Preview-only actions do not save and no client messages will be sent."
-            : " Live access is permissioned by the server. This workspace never sends client messages."}
+          Live access is permissioned by the server. This workspace never sends client messages.
         </ModeNotice>
         {children}
       </main>

@@ -31,7 +31,6 @@ import type { LiveAccess } from "./access";
 import { isEligibleForActiveRetentionWork } from "./service";
 import { hasConfirmedSeriousIntent, hasWorseningCorroboration, consecutiveScheduledMisses } from "./rules";
 import { easternDate } from "./zoomSchedule";
-import { getDemoPulse, getDemoPulseClient } from "./pulseDemo";
 
 type Database = NonNullable<Awaited<ReturnType<typeof getDb>>>;
 
@@ -50,22 +49,16 @@ export async function getPulse(
 
 export async function getPulseForMode(
   access: LiveAccess | null,
-  input: { mode: "demo" | "live"; view?: "head" | "coach"; coachId?: string }
+  input: { mode: "live"; view?: "head" | "coach"; coachId?: string }
 ): Promise<PulsePage> {
-  if (input.mode === "demo") return getDemoPulse(input);
   if (!access) throw new TRPCError({ code: "UNAUTHORIZED", message: "A signed-in staff identity is required." });
   return getPulse(access, input);
 }
 
 export async function getPulseClientForMode(
   access: LiveAccess | null,
-  input: { mode: "demo" | "live"; clientId: string; view?: "head" | "coach"; coachId?: string }
+  input: { mode: "live"; clientId: string; view?: "head" | "coach"; coachId?: string }
 ): Promise<PulseDetail> {
-  if (input.mode === "demo") {
-    const detail = getDemoPulseClient(input.clientId, input);
-    if (!detail) throw new TRPCError({ code: "NOT_FOUND", message: "Client not found in your authorized scope." });
-    return detail;
-  }
   if (!access) throw new TRPCError({ code: "UNAUTHORIZED", message: "A signed-in staff identity is required." });
   return getPulseClient(access, input.clientId);
 }

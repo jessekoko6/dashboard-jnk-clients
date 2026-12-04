@@ -39,7 +39,7 @@ function getDateValue(value: string | null) {
 }
 
 export default function ActionQueuePage() {
-  const { dashboard, mode, access, auth, demoView } = useRetentionWorkspace();
+  const { dashboard, access, auth } = useRetentionWorkspace();
   const [location, setLocation] = useLocation();
   const search = useSearch();
   const parameters = useMemo(() => new URLSearchParams(search), [search]);
@@ -69,12 +69,12 @@ export default function ActionQueuePage() {
     );
   };
 
-  if (mode === "live" && auth.loading)
+  if (auth.loading)
     return <LoadingState label="Checking live access" />;
-  if (mode === "live" && !access.isLoading && !access.data && !access.error) {
+  if (!access.isLoading && !access.data && !access.error) {
     return <LiveSignInPrompt />;
   }
-  if (mode === "live" && access.data?.role === "pending")
+  if (access.data?.role === "pending")
     return <AccessPending />;
   if (dashboard.isLoading)
     return <LoadingState label="Loading the action queue" />;
@@ -89,7 +89,7 @@ export default function ActionQueuePage() {
 
   const data = dashboard.data;
   const canFilterByCoach =
-    mode === "demo" ? demoView === "head" : access.data?.role === "head_coach";
+    access.data?.role === "head_coach";
   const cases = data.cases
     .filter(
       item =>
@@ -137,8 +137,7 @@ export default function ActionQueuePage() {
             Cases are current flags, not a complete roster. A risk label never
             replaces coach review.
           </p>
-          {mode === "live" ? (
-            <details className="mt-3 max-w-2xl text-sm">
+          <details className="mt-3 max-w-2xl text-sm">
               <summary className="cursor-pointer font-medium">How clients enter or leave this queue</summary>
               <p className="mt-2">
                 GHL current-client membership and contact Owner refresh every two hours.
@@ -153,7 +152,6 @@ export default function ActionQueuePage() {
                 removes clients. Unclear current records remain setup review.
               </p>
             </details>
-          ) : null}
         </div>
         <dl className="queue-strip" aria-label="Queue totals">
           <div>
@@ -369,8 +367,7 @@ function LiveSignInPrompt() {
     <section className="restricted-panel">
       <h2>Sign in to review live client cases</h2>
       <p>
-        Sample data stays available without login. Live records require your
-        approved Google account and server-validated role.
+        Client cases require your approved Google account and a server-validated role.
       </p>
     </section>
   );

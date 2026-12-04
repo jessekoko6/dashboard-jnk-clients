@@ -20,15 +20,8 @@ import {
   type ReactNode,
 } from "react";
 
-type DemoView = "head" | "coach";
-
 type RetentionWorkspaceValue = {
   mode: DataMode;
-  setMode: (mode: DataMode) => void;
-  demoView: DemoView;
-  setDemoView: (view: DemoView) => void;
-  demoCoachId: string | undefined;
-  setDemoCoachId: (coachId: string | undefined) => void;
   auth: ReturnType<typeof useAuth>;
   authIdentity: string | null;
   access: UseQueryResult<AccessInfo, Error>;
@@ -62,9 +55,7 @@ export function RetentionWorkspaceProvider({
 }) {
   const auth = useAuth();
   const queryClient = useQueryClient();
-  const [mode, setMode] = useState<DataMode>("demo");
-  const [demoView, setDemoView] = useState<DemoView>("head");
-  const [demoCoachId, setDemoCoachId] = useState<string>();
+  const mode: DataMode = "live";
   const authIdentity = useMemo(() => authenticatedIdentity(auth.user), [auth.user]);
   const [settledAuthIdentity, setSettledAuthIdentity] = useState(authIdentity);
   const isAuthIdentityTransition = settledAuthIdentity !== authIdentity;
@@ -86,21 +77,13 @@ export function RetentionWorkspaceProvider({
   const access = useQuery({
     queryKey: retentionKeys.access(authIdentity),
     queryFn: retentionApi.access,
-    enabled: mode === "live" && hasCurrentLiveAuth,
+    enabled: hasCurrentLiveAuth,
     retry: false,
   });
 
-  const dashboardInput = useMemo<DashboardInput>(() => {
-    if (mode === "live") return { mode };
-    return {
-      mode,
-      view: demoView,
-      ...(demoView === "coach" && demoCoachId ? { coachId: demoCoachId } : {}),
-    };
-  }, [demoCoachId, demoView, mode]);
+  const dashboardInput = useMemo<DashboardInput>(() => ({ mode }), [mode]);
 
   const hasLiveAccess =
-    mode === "live" &&
     hasCurrentLiveAuth &&
     access.isSuccess &&
     access.data?.role !== "pending" &&
@@ -108,25 +91,19 @@ export function RetentionWorkspaceProvider({
   const dashboard = useQuery({
     queryKey: retentionKeys.dashboard(dashboardInput, authIdentity),
     queryFn: () => retentionApi.dashboard(dashboardInput),
-    enabled: mode === "demo" || hasLiveAccess,
+    enabled: hasLiveAccess,
     retry: false,
   });
 
   const value = useMemo<RetentionWorkspaceValue>(
     () => ({
       mode,
-      setMode,
-      demoView,
-      setDemoView,
-      demoCoachId,
-      setDemoCoachId,
       auth,
       authIdentity,
       access,
       dashboard,
       hasLiveAccess,
       isHeadCoach:
-        mode === "live" &&
         hasCurrentLiveAuth &&
         access.isSuccess &&
         access.data?.role === "head_coach",
@@ -139,8 +116,6 @@ export function RetentionWorkspaceProvider({
       auth,
       authIdentity,
       dashboard,
-      demoCoachId,
-      demoView,
       hasCurrentLiveAuth,
       hasLiveAccess,
       mode,

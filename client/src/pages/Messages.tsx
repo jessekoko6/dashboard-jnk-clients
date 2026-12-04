@@ -16,23 +16,15 @@ import { useState } from "react";
 import { Link } from "wouter";
 
 export default function MessagesPage() {
-  const { mode, auth, authIdentity, access, isHeadCoach } =
+  const { auth, authIdentity, access, isHeadCoach } =
     useRetentionWorkspace();
   const canRead =
-    mode === "live" &&
     auth.isAuthenticated &&
     !auth.loading &&
     Boolean(authIdentity) &&
     access.isSuccess &&
     isHeadCoach;
 
-  if (mode === "demo")
-    return (
-      <RestrictedMessages
-        title="Messages are available only to the live Head Coach"
-        detail="No sample messages stand in for real client conversations. Switch to Live and sign in with an approved Head Coach account to review verified incoming text. No inbox data has been requested."
-      />
-    );
   if (auth.loading) return <LoadingState label="Checking live access" />;
   if (!auth.isAuthenticated)
     return (
