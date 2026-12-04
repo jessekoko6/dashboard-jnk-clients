@@ -6,6 +6,7 @@ import {
   zoomSyncEnabled,
 } from "@shared/scoreConfig";
 import {
+  communicationScoreInput,
   comparePulseRows,
   filterPulseRows,
   pulseVisibleTo,
@@ -181,30 +182,58 @@ describe("client score", () => {
     })).toEqual({ verified: true, attended: 1, held: 2 });
   });
 
-  it("keeps proposed communication off, including when a message would score zero", () => {
-    const off = score({
-      communication: { enabled: false },
-    });
+  it("scores a week without a client message as zero and does not turn that into red by itself", () => {
+    const covered = {
+      enabled: true as const,
+      connected: true as const,
+      observable: true,
+      coverageStartedAt: "2026-10-01T00:00:00.000Z",
+      now: "2026-12-01T00:00:00.000Z",
+    };
+    const off = score({ communication: { enabled: false } });
     expect(off.categories.find(category => category.id === "communication")?.state).toBe("proposed_off");
     expect(off.available).toBe(60);
-    const silence = score({
-      communication: { enabled: true, connected: true, lastMessageAt: null, now: "2026-12-01T00:00:00.000Z" },
+    const tooNew = score({
+      communication: { ...covered, observable: false, lastMessageAt: null },
     });
-    expect(silence.categories.find(category => category.id === "communication")?.state).toBe("insufficient");
-    expect(silence.available).toBe(60);
+    expect(tooNew.categories.find(category => category.id === "communication")?.state).toBe("insufficient");
+    expect(tooNew.available).toBe(60);
     const recent = score({
-      communication: { enabled: true, connected: true, lastMessageAt: "2026-11-28T00:00:00.000Z", now: "2026-12-01T00:00:00.000Z" },
+      communication: { ...covered, lastMessageAt: "2026-11-28T00:00:00.000Z" },
     });
     expect(recent.categories.find(category => category.id === "communication")?.earned).toBe(10);
-    const half = score({
-      communication: { enabled: true, connected: true, lastMessageAt: "2026-11-20T00:00:00.000Z", now: "2026-12-01T00:00:00.000Z" },
+    const week = score({
+      communication: { ...covered, lastMessageAt: "2026-11-23T00:00:00.000Z" },
     });
-    expect(half.categories.find(category => category.id === "communication")?.earned).toBe(5);
-    const old = score({
-      communication: { enabled: true, connected: true, lastMessageAt: "2026-11-01T00:00:00.000Z", now: "2026-12-01T00:00:00.000Z" },
+    expect(week.categories.find(category => category.id === "communication")?.earned).toBe(0);
+    expect(week.band).toBe("GREEN");
+    expect(week.reason).toBe("No client message in Trainerize for 8 days (last: 2026-11-23).");
+    const none = score({
+      communication: { ...covered, lastMessageAt: null },
     });
-    expect(old.categories.find(category => category.id === "communication")?.earned).toBe(0);
-    expect(old.reason).toContain("no direct message in the last 14 days");
+    expect(none.categories.find(category => category.id === "communication")?.earned).toBe(0);
+    expect(none.reason).toContain("(last: none)");
+    expect(none.band).not.toBe("RED");
+  });
+
+  it("leaves communication insufficient when the receiver, match, or first week is missing", () => {
+    const now = "2026-12-01T00:00:00.000Z";
+    const base = {
+      sourceFresh: true,
+      matched: true,
+      clientStartedAt: "2026-10-01T00:00:00.000Z",
+      webhookLiveAt: "2026-10-01T00:00:00.000Z",
+      lastMessageAt: null as string | null,
+      now,
+    };
+    expect(communicationScoreInput({ ...base, sourceFresh: false }).connected).toBe(false);
+    expect(communicationScoreInput({ ...base, matched: false }).connected).toBe(false);
+    expect(communicationScoreInput({ ...base, clientStartedAt: "2026-11-28T00:00:00.000Z" }).observable).toBe(false);
+    expect(communicationScoreInput({ ...base, webhookLiveAt: "2026-11-28T00:00:00.000Z" }).observable).toBe(false);
+    expect(communicationScoreInput(base).observable).toBe(true);
+    const unmatched = score({ communication: communicationScoreInput({ ...base, matched: false }) });
+    expect(unmatched.categories.find(category => category.id === "communication")?.state).toBe("insufficient");
+    expect(unmatched.band).not.toBe("RED");
   });
 
   it("forces red for a confirmed serious concern or worsening record even with a high score", () => {

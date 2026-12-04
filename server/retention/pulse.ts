@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import {
   comparePulseRows,
@@ -8,6 +8,7 @@ import {
   selectRecentCheckins,
   UNASSIGNED_COACH_ID,
   UNASSIGNED_COACH_LABEL,
+  communicationScoreInput,
   zoomFactsForScore,
   type ScoreInput,
 } from "@shared/clientScore";
@@ -22,12 +23,15 @@ import {
   retentionInterventions,
   retentionMemberships,
   retentionOutreachNotes,
+  retentionClientSourceIds,
   retentionSourceHealth,
   retentionSourceOwnerMappings,
+  retentionTrainerizeMessageKeys,
   retentionTrainerizeMessageTexts,
   retentionZoomAttendance,
 } from "../../drizzle/schema";
 import { getDb } from "../db";
+import { ENV } from "../_core/env";
 import type { LiveAccess } from "./access";
 import { isEligibleForActiveRetentionWork } from "./service";
 import { hasConfirmedSeriousIntent, hasWorseningCorroboration, consecutiveScheduledMisses } from "./rules";
@@ -105,7 +109,7 @@ async function loadPulse(access: LiveAccess): Promise<PulseDetail[]> {
     : active.filter(client => pulseVisibleTo({ role: "coach", coachId: access.coachId }, client));
   if (!clients.length) return [];
   const ids = clients.map(client => client.id);
-  const [cycles, cases, evidence, interventions, notes, zoomRows, activityRows, health, names, messageTimes] = await Promise.all([
+  const [cycles, cases, evidence, interventions, notes, zoomRows, activityRows, healthRows, names, messageTimes, trainerizeLinks, messageKeys] = await Promise.all([
     db.select().from(retentionCheckinCycles).where(inArray(retentionCheckinCycles.clientId, ids)),
     db.select({
       clientId: retentionCases.clientId,
@@ -128,17 +132,42 @@ async function loadPulse(access: LiveAccess): Promise<PulseDetail[]> {
       inArray(retentionActivityAggregates.clientId, ids),
       eq(retentionActivityAggregates.source, "trainerize"),
     )),
-    db.select().from(retentionSourceHealth).where(eq(retentionSourceHealth.source, "zoom")).limit(1),
+    db.select().from(retentionSourceHealth).where(inArray(retentionSourceHealth.source, ["zoom", "trainerize_messages"])),
     coachNames(db, [...new Set(clients.map(client => client.coachId))]),
+    // Verified client-authored direct messages only. The text column is not read.
+    // Coach replies, attachments, and group messages are not in this table.
     communicationScoreEnabled()
       ? db.select({
           clientId: retentionTrainerizeMessageTexts.clientId,
           messageAt: retentionTrainerizeMessageTexts.messageAt,
         }).from(retentionTrainerizeMessageTexts).where(inArray(retentionTrainerizeMessageTexts.clientId, ids))
       : Promise.resolve([]),
+    communicationScoreEnabled()
+      ? db.select({ clientId: retentionClientSourceIds.clientId })
+          .from(retentionClientSourceIds)
+          .where(and(inArray(retentionClientSourceIds.clientId, ids), eq(retentionClientSourceIds.source, "trainerize")))
+      : Promise.resolve([]),
+    communicationScoreEnabled() && ENV.trainerizeGroupId
+      ? db.select({ issuedAt: retentionTrainerizeMessageKeys.issuedAt })
+          .from(retentionTrainerizeMessageKeys)
+          .where(and(
+            eq(retentionTrainerizeMessageKeys.groupId, ENV.trainerizeGroupId),
+            eq(retentionTrainerizeMessageKeys.activeGroupId, ENV.trainerizeGroupId),
+            isNull(retentionTrainerizeMessageKeys.revokedAt),
+          ))
+          .limit(1)
+      : Promise.resolve([]),
   ]);
 
-  const zoomHealth = health[0];
+  const zoomHealth = healthRows.find(row => row.source === "zoom");
+  const messageHealth = healthRows.find(row => row.source === "trainerize_messages");
+  const messageFresh = Boolean(
+    messageHealth?.status === "healthy" &&
+      messageHealth.lastSuccessAt &&
+      Date.now() - messageHealth.lastSuccessAt.getTime() <= CLIENT_SCORE_CONFIG.communicationSourceFreshHours * 60 * 60 * 1000
+  );
+  const matchedTrainerize = new Set(trainerizeLinks.map(row => row.clientId));
+  const webhookLiveAt = messageKeys[0]?.issuedAt.toISOString() ?? null;
   const fresh = Boolean(
     zoomHealth?.status === "healthy" &&
       zoomHealth.lastSuccessAt &&
@@ -174,9 +203,9 @@ async function loadPulse(access: LiveAccess): Promise<PulseDetail[]> {
     const facts = zoomRows
       .filter(row => row.clientId === client.id)
       .map(row => ({ callDate: row.callDate, attended: row.attended }));
-    const lastMessage = latestTime(
-      messageTimes.filter(row => row.clientId === client.id).map(row => row.messageAt)
-    );
+    const clientMessages = messageTimes.filter(row => row.clientId === client.id);
+    const lastMessage = latestTime(clientMessages.map(row => row.messageAt));
+    const timeKnown = !(clientMessages.length > 0 && !lastMessage);
     const activity = latestActivity(activityRows.filter(row => row.clientId === client.id));
     const activityFresh = Boolean(activity && Date.now() - activity.observedAt.getTime() <= CLIENT_SCORE_CONFIG.workoutsWindowDays * 86_400_000);
     const scoreInput: ScoreInput = {
@@ -201,7 +230,15 @@ async function loadPulse(access: LiveAccess): Promise<PulseDetail[]> {
         facts,
       }),
       communication: communicationEnabled
-        ? { enabled: true, connected: true, lastMessageAt: lastMessage, now: nowIso }
+        ? communicationScoreInput({
+            sourceFresh: messageFresh,
+            matched: matchedTrainerize.has(client.id),
+            clientStartedAt: client.startDate ? client.startDate.toISOString() : null,
+            webhookLiveAt,
+            lastMessageAt: lastMessage,
+            timeKnown,
+            now: nowIso,
+          })
         : { enabled: false },
       progress: { connected: false },
       community: { connected: false },
@@ -293,6 +330,6 @@ function pageFrom(details: PulseDetail[], role: "head_coach" | "coach"): PulsePa
     coaches: [...coaches].map(([id, name]) => ({ id, name })),
     summary: pulseSummary(rows),
     notice:
-      "A color needs at least 60 of 100 points connected. Missing data is left out, not scored as zero. Zoom sync runs only when ZOOM_SYNC_ENABLED=true. Communication scoring is off unless COMMUNICATION_SCORE_ENABLED=true.",
+      "A color needs at least 60 of 100 points connected. Missing data is left out, not scored as zero. Zoom sync runs only when ZOOM_SYNC_ENABLED=true. Communication scoring is off unless COMMUNICATION_SCORE_ENABLED=true. When it is on, no verified client message for more than 7 days scores that category at 0 and does not force red by itself.",
   };
 }
