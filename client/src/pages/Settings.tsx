@@ -300,8 +300,9 @@ function TrainerizeDataCard() {
         uses the server token and does not show it. Nothing is saved. Message
         text, meal photos, comments, and notes are not returned. A data point
         the calendar or training-plan read does not include is not available.
-        Nutrition counts are not a score. Habit counts appear only when the
-        calendar itself contains habit items.
+        Nutrition counts are not a score. Habit counts come from current
+        /habits/getList totals, which cover the habit assignment rather than
+        the last 14 days.
       </p>
       <form
         className="pulse-note-form"

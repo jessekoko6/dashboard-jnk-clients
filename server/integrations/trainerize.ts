@@ -11,7 +11,16 @@ import { getDb } from "../db";
 import { ENV } from "../_core/env";
 import { safeErrorDetail } from "../retention/security";
 import { setSourceHealth } from "../retention/service";
-import { matchRosterByEmail, selectCurrentTrainingPlan, summarizeCalendar } from "./trainerizeCalendar";
+import {
+  combineHabitPages,
+  HABIT_MAX_PAGES,
+  HABIT_PAGE_SIZE,
+  matchRosterByEmail,
+  readHabitsPage,
+  selectCurrentTrainingPlan,
+  summarizeCalendar,
+  type HabitTotals,
+} from "./trainerizeCalendar";
 
 const TRAINERIZE_BASE = "https://api.trainerize.com/v03";
 const MAX_MATCHED_CALENDARS_PER_SYNC = 5;
@@ -96,6 +105,8 @@ async function upsertAggregate(
     programName: string | null;
     programStart: string | null;
     programEnd: string | null;
+    habitWindowStart: string | null;
+    habitWindowEnd: string | null;
     observedAt: Date;
   }
 ): Promise<void> {
@@ -122,6 +133,8 @@ async function upsertAggregate(
     programName: values.programName,
     programStart: values.programStart,
     programEnd: values.programEnd,
+    habitWindowStart: values.habitWindowStart,
+    habitWindowEnd: values.habitWindowEnd,
     observedAt: values.observedAt,
   };
   if (existing[0]) {
@@ -169,7 +182,9 @@ export async function syncTrainerizeReadOnly(): Promise<{
     const selected = [...matches].sort((left, right) => (observed.get(left.client.id) ?? 0) - (observed.get(right.client.id) ?? 0) || left.client.id.localeCompare(right.client.id)).slice(0, MAX_MATCHED_CALENDARS_PER_SYNC);
     const range = calendarRange(startedAt);
     let aggregatedClients = 0;
-    let habitItems = 0;
+    let habitReads = 0;
+    let habitsWithItems = 0;
+    let habitReadsUnparsed = 0;
     let nutritionDays = 0;
     let plansRead = 0;
     let ambiguousPlans = 0;
@@ -187,8 +202,12 @@ export async function syncTrainerizeReadOnly(): Promise<{
       const plan = selectCurrentTrainingPlan(await trainerizePost("/trainingPlan/getList", { userid: userId }), range.end);
       if (plan.ambiguous) ambiguousPlans += 1;
       if (plan.programStart) plansRead += 1;
-      habitItems += calendar.habitsTracked + calendar.habitsPastScheduled;
       nutritionDays += calendar.nutritionLoggedDays;
+      await pause();
+      const habits = await readCurrentHabits(userId);
+      habitReads += 1;
+      if (habits.programmed > 0) habitsWithItems += 1;
+      if (habits.programmed === 0) habitReadsUnparsed += habits.unparsed ? 1 : 0;
       await upsertClientSourceId(db, match.client.id, match.trainerizeId);
       await upsertAggregate(db, {
         clientId: match.client.id,
@@ -199,23 +218,22 @@ export async function syncTrainerizeReadOnly(): Promise<{
         pastScheduledWorkouts: calendar.pastScheduledWorkouts,
         trackedCardio: calendar.trackedCardio,
         pastScheduledCardio: calendar.pastScheduledCardio,
-        habitsTracked: calendar.habitsTracked,
-        habitsPastScheduled: calendar.habitsPastScheduled,
-        habitsSeen: calendar.habitsSeen,
+        habitsTracked: habits.completed,
+        habitsPastScheduled: Math.max(0, habits.programmed - habits.completed),
+        habitsSeen: habits.seen,
         nutritionLoggedDays: calendar.nutritionLoggedDays,
         nutritionSeen: calendar.nutritionSeen,
         programName: plan.programName,
         programStart: plan.programStart,
         programEnd: plan.programEnd,
+        habitWindowStart: habits.windowStart,
+        habitWindowEnd: habits.windowEnd,
       });
       aggregatedClients += 1;
       await pause();
     }
     const partial = matches.length > selected.length;
-    const habitNote = habitItems > 0
-      ? `${habitItems} habit calendar items were counted.`
-      : "No habit items were on /calendar/getList for this run, so habit scoring was left unchanged.";
-    const detail = `Read-only roster: ${matched.rosterUsers} users, ${matched.withEmail} with email, ${matched.withoutEmail} without email, ${matched.ambiguousEmails} duplicate emails skipped. Exact email matches ${matches.length}. This run read ${aggregatedClients} calendars and ${plansRead} current training plans (${ambiguousPlans} ambiguous plans stored as unknown). Nutrition logged days ${nutritionDays} are coverage only and are not a score. ${habitNote} Unknown program phase is not a missed check-in.`;
+    const detail = `Read-only roster: ${matched.rosterUsers} users, ${matched.withEmail} with email, ${matched.withoutEmail} without email, ${matched.ambiguousEmails} duplicate emails skipped. Exact email matches ${matches.length}. This run read ${aggregatedClients} calendars, ${habitReads} current habit lists (${habitsWithItems} with totalItems above zero, ${habitReadsUnparsed} unparseable), and ${plansRead} current training plans (${ambiguousPlans} ambiguous plans stored as unknown). Habit totals are for the current assignment, not one day. Nutrition logged days ${nutritionDays} are coverage only and are not a score. Unknown program phase is not a missed check-in.`;
     await db.update(retentionSyncRuns).set({ status: partial ? "partial" : "succeeded", finishedAt: new Date(), recordsRead: roster.users.length, safeDetail: detail }).where(eq(retentionSyncRuns.id, runId));
     await setSourceHealth(db, "trainerize", "healthy", detail, { lastSuccessAt: new Date(), lastError: null });
     return {
@@ -223,10 +241,10 @@ export async function syncTrainerizeReadOnly(): Promise<{
       rosterUsers: matched.rosterUsers,
       matchedClients: matches.length,
       aggregatedClients,
-      habitItems,
+      habitItems: habitsWithItems,
       nutritionItems: nutritionDays,
       plansRead,
-      activityScope: "Counts and program dates only. Habit scoring stays off unless the calendar itself contains habit items. Nutrition is not a score. No message, photo, comment, note, or meal detail is stored.",
+      activityScope: "Workout counts, current-habit totalItems and totalCompleted, nutrition day coverage, and program dates. Habit names and portion fields are not stored. Nutrition is not a score.",
     };
   } catch (error) {
     const safe = safeErrorDetail(error, "Trainerize read-only roster/calendar sync failed.");
@@ -234,6 +252,37 @@ export async function syncTrainerizeReadOnly(): Promise<{
     await setSourceHealth(db, "trainerize", "error", "Trainerize read-only activity sync failed; this does not affect client risk.", { lastError: safe });
     return { status: "error", rosterUsers: 0, matchedClients: 0, aggregatedClients: 0, habitItems: 0, nutritionItems: 0, plansRead: 0, activityScope: "No client-risk assessment was changed." };
   }
+}
+
+async function readCurrentHabits(userId: number): Promise<HabitTotals & { unparsed: boolean }> {
+  const pages = [];
+  let total: number | null = null;
+  let fetched = 0;
+  for (let page = 0; page < HABIT_MAX_PAGES; page += 1) {
+    let body: unknown;
+    try {
+      body = await trainerizePost("/habits/getList", {
+        userID: userId,
+        status: "current",
+        start: page * HABIT_PAGE_SIZE,
+        count: HABIT_PAGE_SIZE,
+      });
+    } catch {
+      return { seen: true, completed: 0, programmed: 0, windowStart: null, windowEnd: null, unparsed: true };
+    }
+    const parsed = readHabitsPage(body);
+    if (!parsed) return { seen: true, completed: 0, programmed: 0, windowStart: null, windowEnd: null, unparsed: true };
+    total = parsed.total;
+    pages.push(parsed);
+    fetched += parsed.count;
+    const done = parsed.count < HABIT_PAGE_SIZE || (total !== null && fetched >= total);
+    if (done) {
+      const truncated = total !== null && fetched < total;
+      return { ...combineHabitPages(pages, truncated), unparsed: truncated };
+    }
+    await pause();
+  }
+  return { seen: true, completed: 0, programmed: 0, windowStart: null, windowEnd: null, unparsed: true };
 }
 
 function pause(): Promise<void> {

@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { scoreClient } from "@shared/clientScore";
 import {
   activityRatio,
+  combineHabitPages,
   matchRosterByEmail,
+  readHabitsPage,
   selectCurrentTrainingPlan,
   summarizeCalendar,
 } from "./trainerizeCalendar";
@@ -76,6 +78,64 @@ describe("Trainerize calendar counts", () => {
     expect(counts?.habitsSeen).toBe(false);
     expect(counts?.nutritionSeen).toBe(false);
     expect(activityRatio({ fresh: true, seen: false, completed: 0, programmed: 0 })).toEqual({ connected: false });
+  });
+});
+
+describe("current habit totals", () => {
+  it("sums totalItems and totalCompleted and drops names and portion text", () => {
+    const page = readHabitsPage({
+      total: 1,
+      habits: [{
+        name: "water-secret",
+        type: "customHabit",
+        totalItems: 18,
+        totalCompleted: 9,
+        startDate: "2026-11-01",
+        endDate: "2026-12-31",
+        habitsDetail: { nutritionPortion: { protein: 2 } },
+      }],
+    });
+    const totals = combineHabitPages(page ? [page] : [], false);
+    expect(totals).toEqual({
+      seen: true,
+      completed: 9,
+      programmed: 18,
+      windowStart: "2026-11-01",
+      windowEnd: "2026-12-31",
+    });
+    expect(JSON.stringify(totals)).not.toContain("water-secret");
+    const scored = scoreClient({
+      workouts: { connected: false },
+      habits: activityRatio({ fresh: true, seen: true, completed: totals.completed, programmed: totals.programmed }),
+      checkins: { verified: true, cycles: ["completed", "completed", "completed"] },
+      zoom: { verified: false },
+      communication: { enabled: false },
+      progress: { connected: false },
+      community: { connected: false },
+      consecutiveCheckinMisses: 0,
+      forceRed: null,
+    });
+    expect(scored.categories.find(category => category.id === "habits")?.state).toBe("scored");
+    expect(scored.categories.find(category => category.id === "habits")?.detail).toContain("current habit assignment");
+  });
+
+  it("treats an empty current list and a broken total as insufficient, not red", () => {
+    const empty = combineHabitPages([readHabitsPage({ total: 0, habits: [] })!], false);
+    expect(empty).toMatchObject({ seen: true, completed: 0, programmed: 0 });
+    expect(readHabitsPage({ habits: [{ totalItems: 2, totalCompleted: 5, name: "too many" }] })).toBeNull();
+    const none = scoreClient({
+      workouts: { connected: false },
+      habits: activityRatio({ fresh: true, seen: true, completed: 0, programmed: 0 }),
+      checkins: { verified: false },
+      zoom: { verified: false },
+      communication: { enabled: false },
+      progress: { connected: false },
+      community: { connected: false },
+      consecutiveCheckinMisses: 0,
+      forceRed: null,
+    });
+    expect(none.categories.find(category => category.id === "habits")?.state).toBe("insufficient");
+    expect(none.band).toBe("INSUFFICIENT DATA");
   });
 });
 

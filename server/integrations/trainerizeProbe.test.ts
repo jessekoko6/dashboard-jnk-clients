@@ -23,6 +23,21 @@ describe("Trainerize data probe", () => {
           }],
         });
       }
+      if (String(url).endsWith("/habits/getList")) {
+        return jsonResponse({
+          total: 1,
+          habits: [{
+            id: 3,
+            type: "customHabit",
+            name: "water-secret",
+            totalItems: 18,
+            totalCompleted: 9,
+            startDate: "2026-11-01",
+            endDate: "2026-12-31",
+            habitsDetail: { nutritionPortion: { protein: 2, note: "secret portion note" } },
+          }],
+        });
+      }
       if (String(url).endsWith("/trainingPlan/getList")) {
         return jsonResponse({
           plans: [{
@@ -68,8 +83,8 @@ describe("Trainerize data probe", () => {
       dateRange: range,
     });
     expect(report.nutrition.fieldNames).toEqual(["compliance", "mealName", "status", "type"]);
-    expect(report.habits).toMatchObject({ result: "ok", httpStatus: 200, recordCount: 1, dayCount: 1, dateRange: range });
-    expect(report.habits.fieldNames).toEqual(["habitName", "status", "type"]);
+    expect(report.habits).toMatchObject({ result: "ok", httpStatus: 200, recordCount: 1, dayCount: null, dateRange: null });
+    expect(report.habits.fieldNames).toEqual(["endDate", "startDate", "totalCompleted", "totalItems"]);
     expect(report.workouts).toMatchObject({ result: "ok", httpStatus: 200, recordCount: 1, dayCount: 1, dateRange: range });
     expect(report.workouts.fieldNames).toEqual(["status", "type"]);
     expect(report.programPhase).toMatchObject({
@@ -88,6 +103,7 @@ describe("Trainerize data probe", () => {
       "https://api.trainerize.com/v03/user/getClientList",
       "https://api.trainerize.com/v03/calendar/getList",
       "https://api.trainerize.com/v03/trainingPlan/getList",
+      "https://api.trainerize.com/v03/habits/getList",
     ]);
   });
 
@@ -125,7 +141,7 @@ describe("Trainerize data probe", () => {
     expect(report.habits.result).toBe("failed");
     expect(report.programPhase.result).toBe("failed");
     expect(JSON.stringify(report)).not.toContain("hidden failure body");
-    expect(fetchImpl).toHaveBeenCalledTimes(3);
+    expect(fetchImpl).toHaveBeenCalledTimes(4);
   });
 
   it("does not call Trainerize when the client is not an active roster match", async () => {

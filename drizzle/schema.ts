@@ -417,6 +417,8 @@ export const retentionActivityAggregates = mysqlTable(
     programName: varchar("programName", { length: 160 }),
     programStart: varchar("programStart", { length: 10 }),
     programEnd: varchar("programEnd", { length: 10 }),
+    habitWindowStart: varchar("habitWindowStart", { length: 10 }),
+    habitWindowEnd: varchar("habitWindowEnd", { length: 10 }),
     observedAt: timestamp("observedAt").notNull(),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),

@@ -15,6 +15,7 @@ const TRAINERIZE_BASE = "https://api.trainerize.com/v03";
 const ROSTER_PATH = "/user/getClientList";
 const CALENDAR_PATH = "/calendar/getList";
 const PLAN_PATH = "/trainingPlan/getList";
+const HABITS_PATH = "/habits/getList";
 const WINDOW_DAYS = 14;
 
 export type ProbeSlice = {
@@ -60,6 +61,8 @@ export function summarizeTrainerizeProbe(input: {
   calendar: unknown;
   planStatus?: number | null;
   plans?: unknown;
+  habitsStatus?: number | null;
+  habits?: unknown;
   dateRange: { start: string; end: string };
 }): TrainerizeDataProbe {
   const programPhase = input.planStatus === undefined
@@ -67,7 +70,9 @@ export function summarizeTrainerizeProbe(input: {
     : planSlice(input.plans, input.planStatus);
   const workouts = calendarSlice(input.calendar, input.calendarStatus, input.dateRange, "workout");
   const nutrition = calendarSlice(input.calendar, input.calendarStatus, input.dateRange, "nutrition");
-  const habits = calendarSlice(input.calendar, input.calendarStatus, input.dateRange, "habit");
+  const habits = input.habitsStatus === undefined
+    ? calendarSlice(input.calendar, input.calendarStatus, input.dateRange, "habit")
+    : habitListSlice(input.habits, input.habitsStatus);
   return { workouts, nutrition, habits, programPhase };
 }
 
@@ -101,6 +106,33 @@ function phaseFieldNames(user: Record<string, unknown>): string[] {
 }
 
 const PLAN_FIELDS = new Set(["id", "name", "startDate", "endDate", "duration", "durationType"]);
+const HABIT_FIELDS = new Set(["totalItems", "totalCompleted", "startDate", "endDate"]);
+
+function habitListSlice(body: unknown, httpStatus: number | null): ProbeSlice {
+  if (httpStatus === null) return notAvailable();
+  if (httpStatus !== 200) return failed(httpStatus);
+  if (!body || typeof body !== "object" || Array.isArray(body)) return failed(httpStatus);
+  const habits = (body as { habits?: unknown }).habits;
+  if (!Array.isArray(habits)) return notAvailable(httpStatus);
+  const fieldNames = new Set<string>();
+  for (const habit of habits) {
+    if (!habit || typeof habit !== "object" || Array.isArray(habit)) continue;
+    for (const key of Object.keys(habit)) {
+      if (HABIT_FIELDS.has(key)) fieldNames.add(key);
+    }
+  }
+  if (!habits.length) {
+    return { result: "ok", httpStatus, fieldNames: [], recordCount: 0, dayCount: null, dateRange: null };
+  }
+  return {
+    result: "ok",
+    httpStatus,
+    fieldNames: [...fieldNames].sort(),
+    recordCount: habits.length,
+    dayCount: null,
+    dateRange: null,
+  };
+}
 
 function planSlice(plans: unknown, httpStatus: number | null): ProbeSlice {
   if (httpStatus === null) return notAvailable();
@@ -236,6 +268,12 @@ export async function probeTrainerizeData(
     unitWeight: "lbs",
   });
   const plans = await trainerizeRead(fetchImpl, env, PLAN_PATH, { userid: userId });
+  const habits = await trainerizeRead(fetchImpl, env, HABITS_PATH, {
+    userID: userId,
+    status: "current",
+    start: 0,
+    count: 50,
+  });
   return summarizeTrainerizeProbe({
     rosterStatus: roster.status,
     user,
@@ -243,6 +281,8 @@ export async function probeTrainerizeData(
     calendar: calendar.body,
     planStatus: plans.status,
     plans: plans.body,
+    habitsStatus: habits.status,
+    habits: habits.body,
     dateRange,
   });
 }
@@ -267,7 +307,7 @@ async function trainerizeRead(
   path: string,
   payload: Record<string, unknown>
 ): Promise<{ status: number | null; body: unknown }> {
-  if (path !== ROSTER_PATH && path !== CALENDAR_PATH && path !== PLAN_PATH) return { status: null, body: null };
+  if (path !== ROSTER_PATH && path !== CALENDAR_PATH && path !== PLAN_PATH && path !== HABITS_PATH) return { status: null, body: null };
   const token = env.TRAINERIZE_API_TOKEN ?? "";
   const groupId = env.TRAINERIZE_GROUP_ID ?? "";
   if (!token || !groupId) return { status: null, body: null };

@@ -185,6 +185,56 @@ export function matchRosterByEmail<T extends { id: string; email: string | null 
   };
 }
 
+export type HabitTotals = {
+  /** A readable list, including an empty one. Unparseable lists stay scorable as insufficient. */
+  seen: boolean;
+  completed: number;
+  programmed: number;
+  windowStart: string | null;
+  windowEnd: string | null;
+};
+
+const HABIT_PAGE = 50;
+
+/** One page of POST /habits/getList. Names and portion objects are ignored. */
+export function readHabitsPage(body: unknown): { total: number | null; count: number; rows: { totalItems: number; totalCompleted: number; startDate: string | null; endDate: string | null }[] } | null {
+  const root = record(body);
+  if (!root || !Array.isArray(root.habits)) return null;
+  const total = Number.isInteger(root.total) && (root.total as number) >= 0 ? root.total as number : null;
+  const rows = [];
+  for (const habit of root.habits) {
+    const row = record(habit);
+    const programmed = row?.totalItems;
+    const completed = row?.totalCompleted;
+    if (!Number.isInteger(programmed) || !Number.isInteger(completed)) return null;
+    if ((programmed as number) < 0 || (completed as number) < 0 || (completed as number) > (programmed as number)) return null;
+    const start = typeof row?.startDate === "string" && DATE_ONLY.test(row.startDate) ? row.startDate : null;
+    const end = typeof row?.endDate === "string" && DATE_ONLY.test(row.endDate) ? row.endDate : null;
+    rows.push({ totalItems: programmed as number, totalCompleted: completed as number, startDate: start, endDate: end });
+  }
+  return { total, count: root.habits.length, rows };
+}
+
+export function combineHabitPages(pages: { total: number | null; rows: { totalItems: number; totalCompleted: number; startDate: string | null; endDate: string | null }[] }[], truncated: boolean): HabitTotals {
+  if (truncated) return { seen: true, completed: 0, programmed: 0, windowStart: null, windowEnd: null };
+  let completed = 0;
+  let programmed = 0;
+  let windowStart: string | null = null;
+  let windowEnd: string | null = null;
+  for (const page of pages) {
+    for (const row of page.rows) {
+      completed += row.totalCompleted;
+      programmed += row.totalItems;
+      if (row.startDate && (!windowStart || row.startDate < windowStart)) windowStart = row.startDate;
+      if (row.endDate && (!windowEnd || row.endDate > windowEnd)) windowEnd = row.endDate;
+    }
+  }
+  return { seen: true, completed, programmed, windowStart, windowEnd };
+}
+
+export const HABIT_PAGE_SIZE = HABIT_PAGE;
+export const HABIT_MAX_PAGES = 4;
+
 export function activityRatio(input: {
   fresh: boolean;
   seen: boolean;
