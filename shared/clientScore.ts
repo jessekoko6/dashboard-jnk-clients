@@ -55,7 +55,17 @@ export type ScoreInput = {
   communication:
     | { enabled: false }
     | { enabled: true; connected: false }
-    | { enabled: true; connected: true; lastMessageAt: string | null; now: string };
+    | {
+        enabled: true;
+        connected: true;
+        /** Client start and the message receiver have both been in place for the full window. */
+        observable: boolean;
+        /** False when a verified client message has no usable timestamp. */
+        timeKnown?: boolean;
+        lastMessageAt: string | null;
+        coverageStartedAt: string | null;
+        now: string;
+      };
   progress:
     | { connected: false }
     | { connected: true; weeklyAverage: number; goal: number };
@@ -236,6 +246,35 @@ function zoomCategory(base: Pick<CategoryResult, "id" | "label" | "weight">, sou
   };
 }
 
+/** Coverage for the 10-point category. Message text is not an input. */
+export function communicationScoreInput(input: {
+  sourceFresh: boolean;
+  matched: boolean;
+  clientStartedAt: string | null;
+  webhookLiveAt: string | null;
+  lastMessageAt: string | null;
+  now: string;
+  timeKnown?: boolean;
+}): ScoreInput["communication"] {
+  if (!input.sourceFresh || !input.matched) return { enabled: true, connected: false };
+  const started = input.clientStartedAt ? Date.parse(input.clientStartedAt) : NaN;
+  const live = input.webhookLiveAt ? Date.parse(input.webhookLiveAt) : NaN;
+  const now = Date.parse(input.now);
+  const opened = Number.isFinite(started) && Number.isFinite(live) ? Math.max(started, live) : NaN;
+  const observable = Number.isFinite(opened)
+    && Number.isFinite(now)
+    && (now - opened) / 86_400_000 >= CLIENT_SCORE_CONFIG.communicationFullDays;
+  return {
+    enabled: true,
+    connected: true,
+    observable,
+    timeKnown: input.timeKnown !== false,
+    lastMessageAt: input.lastMessageAt,
+    coverageStartedAt: Number.isFinite(opened) ? new Date(opened).toISOString() : null,
+    now: input.now,
+  };
+}
+
 function communicationCategory(
   base: Pick<CategoryResult, "id" | "label" | "weight">,
   source: ScoreInput["communication"],
@@ -250,32 +289,53 @@ function communicationCategory(
     };
   }
   if (!source.connected) {
-    return { ...base, state: "not_connected", earned: null, detail: "Not connected. No verified message time was read." };
-  }
-  if (!source.lastMessageAt) {
     return {
       ...base,
       state: "insufficient",
       earned: null,
-      detail: "No verified direct-message time is on record. Silence is not scored as zero.",
+      detail: "The message receiver is not healthy or this client is not matched. Silence is not a miss.",
     };
   }
-  const age = ageDays(source.lastMessageAt, source.now);
-  if (age === null || age < 0) {
+  if (source.timeKnown === false) {
     return { ...base, state: "insufficient", earned: null, detail: "The direct-message time could not be verified." };
   }
-  if (age <= config.communicationFullDays) {
-    return { ...base, state: "scored", earned: base.weight, detail: "A direct message was recorded within 7 days." };
+  const age = source.lastMessageAt ? ageDays(source.lastMessageAt, source.now) : null;
+  if (source.lastMessageAt && (age === null || age < 0)) {
+    return { ...base, state: "insufficient", earned: null, detail: "The direct-message time could not be verified." };
   }
-  if (age <= config.communicationHalfDays) {
-    return { ...base, state: "scored", earned: base.weight / 2, detail: "The last direct message was 8–14 days ago." };
+  if (age !== null && age <= config.communicationFullDays) {
+    return { ...base, state: "scored", earned: base.weight, detail: "A client message was recorded within 7 days." };
   }
+  if (!source.observable) {
+    return {
+      ...base,
+      state: "insufficient",
+      earned: null,
+      detail: "The client or the message receiver has not been in place for 7 days. Silence is not a miss.",
+    };
+  }
+  const gap = clientMessageGapReason(source.lastMessageAt, source.coverageStartedAt, source.now, config.communicationFullDays);
   return {
     ...base,
     state: "scored",
     earned: 0,
-    detail: "The last verified direct message was more than 14 days ago.",
+    detail: gap ?? "No client message in Trainerize in the last 7 days.",
   };
+}
+
+/** Objective gap line. Dates are UTC calendar dates. No message text. */
+export function clientMessageGapReason(
+  lastMessageAt: string | null,
+  coverageStartedAt: string | null,
+  now: string,
+  fullDays: number
+): string | null {
+  const anchor = lastMessageAt ?? coverageStartedAt;
+  const age = anchor ? ageDays(anchor, now) : null;
+  if (age === null || age <= fullDays) return null;
+  const days = Math.floor(age);
+  const last = lastMessageAt ? lastMessageAt.slice(0, 10) : "none";
+  return `No client message in Trainerize for ${days} days (last: ${last})`;
 }
 
 function progressCategory(
@@ -321,7 +381,7 @@ function finalizeScore(args: {
   input: ScoreInput;
 }): Pick<ClientScore, "score" | "band" | "reason"> {
   const coverageLow = args.weightTotal <= 0 || args.coverageRatio < args.config.minimumCoverageRatio;
-  const reason = buildReason(args.input, args.categories, coverageLow && !args.input.forceRed);
+  const reason = buildReason(args.input, args.categories, args.config, coverageLow && !args.input.forceRed);
   if (args.input.forceRed) {
     const score = args.available > 0 ? roundedScore(args.earned, args.available) : null;
     return { score, band: "RED", reason };
@@ -338,7 +398,7 @@ function finalizeScore(args: {
   return { score, band, reason };
 }
 
-function buildReason(input: ScoreInput, categories: CategoryResult[], coverageLow = false): string {
+function buildReason(input: ScoreInput, categories: CategoryResult[], config: ClientScoreConfig, coverageLow = false): string {
   const clauses: string[] = [];
   if (input.forceRed === "serious") clauses.push("A coach-confirmed serious concern or cancellation is recorded");
   if (input.forceRed === "worsening") clauses.push("Multiple dated coach-confirmed worsening concerns are recorded");
@@ -365,8 +425,14 @@ function buildReason(input: ScoreInput, categories: CategoryResult[], coverageLo
     clauses.push(`${input.zoom.attended} of last ${input.zoom.held} Zoom calls`);
   }
   const communication = categories.find(category => category.id === "communication");
-  if (communication?.state === "scored" && communication.earned !== null && communication.earned < communication.weight) {
-    clauses.push(communication.earned === 0 ? "no direct message in the last 14 days" : "last direct message was 8–14 days ago");
+  if (communication?.state === "scored" && communication.earned === 0 && input.communication.enabled && input.communication.connected) {
+    const gap = clientMessageGapReason(
+      input.communication.lastMessageAt,
+      input.communication.coverageStartedAt,
+      input.communication.now,
+      config.communicationFullDays
+    );
+    if (gap) clauses.push(gap);
   }
   const progress = categories.find(category => category.id === "progress");
   if (progress?.state === "scored" && progress.earned !== null && progress.earned < progress.weight) {

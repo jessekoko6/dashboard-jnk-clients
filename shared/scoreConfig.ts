@@ -33,7 +33,10 @@ export type ClientScoreConfig = {
   /** A healthy Zoom sync older than this is not verified attendance. */
   zoomFreshHours: number;
   communicationFullDays: number;
+  /** Kept for older callers. A week of silence now scores 0, so this is unused. */
   communicationHalfDays: number;
+  /** A healthy message-receiver run older than this is not coverage. */
+  communicationSourceFreshHours: number;
   communityWindowDays: number;
 };
 
@@ -57,6 +60,7 @@ export const CLIENT_SCORE_CONFIG: ClientScoreConfig = {
   zoomFreshHours: 36,
   communicationFullDays: 7,
   communicationHalfDays: 14,
+  communicationSourceFreshHours: 24,
   communityWindowDays: 14,
 };
 
