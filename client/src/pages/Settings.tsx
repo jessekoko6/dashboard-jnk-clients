@@ -299,7 +299,10 @@ function TrainerizeDataCard() {
         Read-only check for one active client, by email or Trainerize id. It
         uses the server token and does not show it. Nothing is saved. Message
         text, meal photos, comments, and notes are not returned. A data point
-        the confirmed roster or calendar read does not include is not available.
+        the calendar or training-plan read does not include is not available.
+        Nutrition counts are not a score. Habit counts come from current
+        /habits/getList totals, which cover the habit assignment rather than
+        the last 14 days.
       </p>
       <form
         className="pulse-note-form"
@@ -326,6 +329,7 @@ function TrainerizeDataCard() {
       </form>
       {report ? (
         <ul className="pulse-factors">
+          <ProbeRow label="Workouts, last 14 days" slice={report.workouts} />
           <ProbeRow label="Nutrition, last 14 days" slice={report.nutrition} />
           <ProbeRow label="Habits, last 14 days" slice={report.habits} />
           <ProbeRow label="Program or training phase" slice={report.programPhase} />

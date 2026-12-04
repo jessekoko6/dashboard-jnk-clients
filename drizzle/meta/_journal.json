@@ -57,6 +57,13 @@
       "when": 1798761600000,
       "tag": "0007_zoom_attendance_pulse",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "5",
+      "when": 1798848000000,
+      "tag": "0008_trainerize_score_inputs",
+      "breakpoints": true
     }
   ]
 }

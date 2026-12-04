@@ -23,6 +23,34 @@ describe("Trainerize data probe", () => {
           }],
         });
       }
+      if (String(url).endsWith("/habits/getList")) {
+        return jsonResponse({
+          total: 1,
+          habits: [{
+            id: 3,
+            type: "customHabit",
+            name: "water-secret",
+            totalItems: 18,
+            totalCompleted: 9,
+            startDate: "2026-11-01",
+            endDate: "2026-12-31",
+            habitsDetail: { nutritionPortion: { protein: 2, note: "secret portion note" } },
+          }],
+        });
+      }
+      if (String(url).endsWith("/trainingPlan/getList")) {
+        return jsonResponse({
+          plans: [{
+            id: 9,
+            name: "secret program title",
+            instruction: "private coaching note",
+            startDate: "2026-11-01",
+            endDate: "2026-12-31",
+            duration: 8,
+            durationType: "week",
+          }],
+        });
+      }
       return jsonResponse({
         calendar: [
           {
@@ -55,12 +83,14 @@ describe("Trainerize data probe", () => {
       dateRange: range,
     });
     expect(report.nutrition.fieldNames).toEqual(["compliance", "mealName", "status", "type"]);
-    expect(report.habits).toMatchObject({ result: "ok", httpStatus: 200, recordCount: 1, dayCount: 1, dateRange: range });
-    expect(report.habits.fieldNames).toEqual(["habitName", "status", "type"]);
+    expect(report.habits).toMatchObject({ result: "ok", httpStatus: 200, recordCount: 1, dayCount: null, dateRange: null });
+    expect(report.habits.fieldNames).toEqual(["endDate", "startDate", "totalCompleted", "totalItems"]);
+    expect(report.workouts).toMatchObject({ result: "ok", httpStatus: 200, recordCount: 1, dayCount: 1, dateRange: range });
+    expect(report.workouts.fieldNames).toEqual(["status", "type"]);
     expect(report.programPhase).toMatchObject({
       result: "ok",
       httpStatus: 200,
-      fieldNames: ["program", "title", "trainingPhase"],
+      fieldNames: ["duration", "durationType", "endDate", "id", "name", "startDate"],
       recordCount: 1,
       dateRange: null,
     });
@@ -72,6 +102,8 @@ describe("Trainerize data probe", () => {
     expect(urls).toEqual([
       "https://api.trainerize.com/v03/user/getClientList",
       "https://api.trainerize.com/v03/calendar/getList",
+      "https://api.trainerize.com/v03/trainingPlan/getList",
+      "https://api.trainerize.com/v03/habits/getList",
     ]);
   });
 
@@ -83,6 +115,7 @@ describe("Trainerize data probe", () => {
       calendar: { calendar: [{ date: "2026-11-20", items: [{ type: "workoutRegular", status: "tracked" }] }] },
       dateRange: range,
     });
+    expect(report.workouts.result).toBe("ok");
     expect(report.nutrition.result).toBe("not available");
     expect(report.habits.result).toBe("not available");
     expect(report.programPhase.result).toBe("not available");
@@ -103,10 +136,12 @@ describe("Trainerize data probe", () => {
       findClient: async () => ({ email: "ada@example.com", trainerizeId: "42" }),
       emailIsActive: async () => true,
     });
+    expect(report.workouts).toMatchObject({ result: "failed", httpStatus: 403, fieldNames: [], recordCount: null });
     expect(report.nutrition).toMatchObject({ result: "failed", httpStatus: 403, fieldNames: [], recordCount: null });
     expect(report.habits.result).toBe("failed");
+    expect(report.programPhase.result).toBe("failed");
     expect(JSON.stringify(report)).not.toContain("hidden failure body");
-    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(fetchImpl).toHaveBeenCalledTimes(4);
   });
 
   it("does not call Trainerize when the client is not an active roster match", async () => {
@@ -116,6 +151,7 @@ describe("Trainerize data probe", () => {
       fetchImpl: fetchImpl as typeof fetch,
       findClient: async () => null,
     });
+    expect(report.workouts.result).toBe("not available");
     expect(report.nutrition.result).toBe("not available");
     expect(report.habits.result).toBe("not available");
     expect(report.programPhase.result).toBe("not available");

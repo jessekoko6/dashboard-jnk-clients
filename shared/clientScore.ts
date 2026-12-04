@@ -76,9 +76,8 @@ const LABELS: Record<ScoreCategoryId, string> = {
 };
 
 const NOT_CONNECTED: Record<Exclude<ScoreCategoryId, "checkins" | "zoom" | "communication">, string> = {
-  workouts:
-    "Not connected. Stored Trainerize rows are tracked-versus-still-scheduled counts for a rotating subset, not completed versus programmed for every client.",
-  habits: "Not connected. No habit source is wired.",
+  workouts: "Not connected. No fresh Trainerize workout count is stored for this client.",
+  habits: "Not connected. No fresh current-habit count is stored for this client.",
   progress: "Not connected. No weekly-average or goal source is wired.",
   community: "Not connected. No community activity source is wired.",
 };
@@ -168,12 +167,17 @@ function ratioCategory(
   if (!source.connected) {
     return { ...base, state: "not_connected", earned: null, detail: NOT_CONNECTED[base.id as "workouts" | "habits"] };
   }
+  const windowText = base.id === "habits"
+    ? "in the current habit assignment"
+    : `in the last ${windowDays} days`;
   if (!validCount(source.completed) || !validCount(source.programmed) || source.programmed <= 0) {
     return {
       ...base,
       state: "insufficient",
       earned: null,
-      detail: `No programmed count was recorded for the last ${windowDays} days.`,
+      detail: base.id === "habits"
+        ? "No current habits with a programmed count were recorded."
+        : `No programmed count was recorded for the last ${windowDays} days.`,
     };
   }
   const completed = Math.min(source.completed, source.programmed);
@@ -181,7 +185,7 @@ function ratioCategory(
     ...base,
     state: "scored",
     earned: (completed / source.programmed) * base.weight,
-    detail: `${completed} of ${source.programmed} ${noun} in the last ${windowDays} days.`,
+    detail: `${completed} of ${source.programmed} ${noun} ${windowText}.`,
   };
 }
 

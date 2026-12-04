@@ -40,6 +40,7 @@ export type TrainerizeProbeSlice = {
 };
 
 export type TrainerizeDataProbe = {
+  workouts: TrainerizeProbeSlice;
   nutrition: TrainerizeProbeSlice;
   habits: TrainerizeProbeSlice;
   programPhase: TrainerizeProbeSlice;
