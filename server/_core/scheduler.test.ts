@@ -1,7 +1,29 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
-import { cronRequestAuthorized, withMysqlLock } from "./scheduler";
+import { cronRequestAuthorized, schedulerJobs, schedulerStatus, withMysqlLock } from "./scheduler";
 
 afterEach(() => { vi.unstubAllEnvs(); });
+
+describe("scheduler jobs", () => {
+  it("keeps the zoom attendance job on the timer", () => {
+    expect(schedulerJobs().map(job => job.name)).toEqual([
+      "ghl-roster",
+      "checkins",
+      "retention",
+      "trainerize",
+      "trainerize-messages",
+      "zoom",
+    ]);
+    expect(schedulerJobs().find(job => job.name === "zoom")?.everyMs).toBe(6 * 60 * 60 * 1000);
+    expect(schedulerJobs().find(job => job.name === "checkins")?.everyMs).toBe(15 * 60 * 1000);
+  });
+
+  it("logs only a status word", () => {
+    expect(schedulerStatus({ status: "error", message: "secret token" })).toBe("error");
+    expect(schedulerStatus({ status: "healthy" })).toBe("healthy");
+    expect(schedulerStatus({ status: "disabled" })).toBe("disabled");
+    expect(schedulerStatus({ heldCalls: 4 })).toBe("finished");
+  });
+});
 
 describe("scheduler authorization and lock", () => {
   it("accepts only the shared cron secret", () => {

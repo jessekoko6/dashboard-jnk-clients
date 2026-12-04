@@ -5,6 +5,7 @@ import { getDb } from "../db";
 import { readGhlSurveyCompletions, type GhlSurveySubmission } from "../integrations/ghlSurveys";
 import { buildExpectedCycles, type ExpectedCheckinCycle } from "./checkinPlanner";
 import { ingestGhlEvent, reassessClientCase, setSourceHealth, syncGhlReadOnly, type GhlEventInput } from "./service";
+import { VERIFIED_CHECKIN_TIME_ZONE, verifiedCheckinMonitorReady } from "./sourceSetup";
 
 export const MONITOR_SOURCE = "checkin_monitor";
 export const SURVEY_SOURCE = "ghl_surveys";
@@ -41,7 +42,7 @@ export async function configureVerifiedCheckinMonitor(): Promise<void> {
   const db = await getDb();
   if (!db) throw new Error("Database unavailable");
   const now = new Date().toISOString();
-  const config: Config = { active: true, timeZone: "US/Central", verifiedAt: now, weekly: true, biweekly: true };
+  const config: Config = { active: true, timeZone: VERIFIED_CHECKIN_TIME_ZONE, verifiedAt: now, weekly: true, biweekly: true };
   await db.insert(retentionSettings).values({ key: MONITOR_CONFIG_KEY, value: config }).onDuplicateKeyUpdate({ set: { value: config } });
   // Insert-only: enabling a new callback or restarting a process never rewrites historical coverage.
   await db.insert(retentionSettings).values({ key: "monitoring_started_at", value: { at: now } }).onDuplicateKeyUpdate({ set: { key: "monitoring_started_at" } });
@@ -81,17 +82,26 @@ export async function runCheckinMonitor(): Promise<MonitorResult> {
   const db = await getDb();
   if (!db) throw new Error("Database unavailable");
   const empty = { submissionsRead: 0, newSubmissions: 0, cyclesConsidered: 0, completed: 0, missed: 0, setupReview: 0 };
+  if (!verifiedCheckinMonitorReady(await setting(db, MONITOR_CONFIG_KEY), await setting(db, "monitoring_started_at"))) {
+    // Insert-only baseline: a later run must not move monitoring_started_at.
+    await configureVerifiedCheckinMonitor();
+  }
   const configValue = record(await setting(db, MONITOR_CONFIG_KEY));
   const baselineValue = record(await setting(db, "monitoring_started_at"));
-  if (!configValue?.active || typeof configValue.timeZone !== "string" || typeof baselineValue?.at !== "string") {
-    return { ...empty, status: "awaiting_setup", message: "Verified calendar settings and monitoring baseline are not enabled." };
+  if (!verifiedCheckinMonitorReady(configValue, baselineValue) || !configValue || !baselineValue) {
+    const message = "Verified calendar settings and monitoring baseline are not enabled.";
+    await setSourceHealth(db, MONITOR_SOURCE, "awaiting_setup", message, { lastError: null });
+    return { ...empty, status: "awaiting_setup", message };
   }
   const config = configValue as unknown as Config;
-  const baseline = new Date(baselineValue.at);
+  const baseline = new Date(String(baselineValue.at));
   const now = new Date();
   const runId = randomUUID();
+  let surveyAttempted = false;
   await db.insert(retentionSyncRuns).values({ id: runId, source: MONITOR_SOURCE, runKind: "read_only_survey_cycle_monitor", status: "started", startedAt: now, recordsRead: 0 });
   try {
+    const refreshed = await refreshGhlRosterIfNeeded();
+    if (refreshed.status !== "healthy") throw new Error("A recent complete GHL roster read is required; no missed outcomes were inferred.");
     const rosterHealth = (await db.select().from(retentionSourceHealth).where(eq(retentionSourceHealth.source, "ghl_roster")).limit(1))[0];
     if (!rosterHealth?.lastSuccessAt || rosterHealth.status !== "healthy" || now.getTime() - rosterHealth.lastSuccessAt.getTime() > FRESH_ROSTER_MS) throw new Error("A recent complete GHL roster read is required; no missed outcomes were inferred.");
     const rows = await db.select({ client: retentionClients, contactId: retentionClientSourceIds.externalId }).from(retentionClients).innerJoin(retentionClientSourceIds, and(eq(retentionClientSourceIds.clientId, retentionClients.id), eq(retentionClientSourceIds.source, "ghl")));
@@ -124,6 +134,7 @@ export async function runCheckinMonitor(): Promise<MonitorResult> {
     let earliest = now.getTime() - 2 * DAY;
     for (const { cycle } of plans) earliest = Math.min(earliest, Date.parse(cycle.openedAt));
     const window = { startAt: dateOnly(new Date(earliest - DAY)), endAt: dateOnly(new Date(now.getTime() + DAY)) };
+    surveyAttempted = true;
     const read = await readGhlSurveyCompletions(window);
     if (!read.coverageComplete) throw new Error("Survey coverage is incomplete; no missed outcomes were inferred.");
     const relevant = read.submissions.filter(item => byContact.has(item.contactId) && Date.parse(item.createdAt) <= now.getTime());
@@ -156,10 +167,22 @@ export async function runCheckinMonitor(): Promise<MonitorResult> {
     await setSourceHealth(db, MONITOR_SOURCE, "healthy", message, { lastSuccessAt: new Date(), lastError: null });
     await db.update(retentionSyncRuns).set({ status: "succeeded", finishedAt: new Date(), recordsRead: relevant.length, safeDetail: message }).where(eq(retentionSyncRuns.id, runId));
     return { status: "healthy", submissionsRead: relevant.length, newSubmissions, cyclesConsidered: plans.length, completed, missed, setupReview, message };
-  } catch {
-    const message = "Check-in processing stopped safely. Previously accepted, evidence-backed records are retained; a source outage is never itself a missed check-in. Review complete/fresh source coverage and retry.";
+  } catch (error) {
+    const message = safeMonitorFailure(error);
     await setSourceHealth(db, MONITOR_SOURCE, "error", message, { lastError: message });
+    if (surveyAttempted) {
+      await setSourceHealth(db, SURVEY_SOURCE, "error", "The approved survey read did not complete. No missed check-in was inferred.", { lastError: message });
+    }
     await db.update(retentionSyncRuns).set({ status: "failed", finishedAt: new Date(), safeDetail: message }).where(eq(retentionSyncRuns.id, runId));
     return { ...empty, status: "error", message };
   }
+}
+
+const ROSTER_REQUIRED = "A recent complete GHL roster read is required; no missed outcomes were inferred.";
+const COVERAGE_INCOMPLETE = "Survey coverage is incomplete; no missed outcomes were inferred.";
+
+function safeMonitorFailure(error: unknown): string {
+  const message = error instanceof Error ? error.message : "";
+  if (message === ROSTER_REQUIRED || message === COVERAGE_INCOMPLETE) return message;
+  return "Check-in processing stopped safely. Previously accepted, evidence-backed records are retained; a source outage is never itself a missed check-in. Review complete/fresh source coverage and retry.";
 }

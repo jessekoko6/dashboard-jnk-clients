@@ -76,7 +76,12 @@ export async function syncZoomAttendance(options?: {
 
     const reports = new Map<string, Report>();
     for (const call of held) {
-      reports.set(call.uuid, await listParticipantRows(fetchImpl, auth.token, call.uuid));
+      try {
+        reports.set(call.uuid, await listParticipantRows(fetchImpl, auth.token, call.uuid));
+      } catch (error) {
+        if (error instanceof ZoomReadError && error.code === "unavailable") throw new ZoomReadError("incomplete");
+        throw error;
+      }
     }
 
     const clients = (await db.select().from(retentionClients)).filter(isEligibleForActiveRetentionWork);
@@ -132,21 +137,22 @@ export async function syncZoomAttendance(options?: {
     });
     return { status: "healthy", heldCalls: callKeys.length, message: "Zoom attendance sync finished." };
   } catch (error) {
+    const detail = safeZoomError(error);
     try {
       await setSourceHealth(db, SOURCE, "error", "Zoom attendance sync failed. No absence was inferred.", {
-        lastError: safeZoomError(error),
+        lastError: detail,
       });
     } catch {
       // Keep the fixed result if the health row cannot be saved.
     }
-    return { status: "error", heldCalls: 0, message: "Zoom attendance sync failed." };
+    return { status: "error", heldCalls: 0, message: detail };
   }
 }
 
 function safeZoomError(error: unknown): string {
   if (!(error instanceof ZoomReadError)) return "Zoom attendance sync failed.";
   if (error.code === "auth") return "Zoom authentication failed.";
-  if (error.code === "unavailable") return "An allowlisted Zoom report was not available.";
+  if (error.code === "unavailable") return "An allowlisted group call was not visible to this Zoom app. No absence was recorded.";
   if (error.code === "incomplete") return "A Zoom report was incomplete, so attendance was not updated.";
   if (error.code === "rejected") return "A Zoom request was outside the allowlist.";
   return "Zoom attendance sync failed.";

@@ -79,7 +79,8 @@ import {
   type LifecycleOverride,
 } from "./lifecycle";
 import { buildRetentionReport } from "./reporting";
-import { CLIENT_SCORE_CONFIG } from "@shared/scoreConfig";
+import { CLIENT_SCORE_CONFIG, zoomSyncEnabled } from "@shared/scoreConfig";
+import { checkinSourceWhenUnstored, verifiedCheckinMonitorReady, zoomSourceWhenUnstored } from "./sourceSetup";
 import {
   parseTrackerCoachBaseline,
   TRACKER_COACH_BASELINE_SETTINGS_KEY,
@@ -2056,6 +2057,15 @@ function toCase(
 
 async function sourceHealth(db: QueryDb): Promise<SourceHealth[]> {
   const rows = await db.select().from(retentionSourceHealth);
+  const settingRows = await db
+    .select()
+    .from(retentionSettings)
+    .where(inArray(retentionSettings.key, ["verified_checkin_monitor", "monitoring_started_at"]));
+  const checkinFallback = checkinSourceWhenUnstored(verifiedCheckinMonitorReady(
+    settingRows.find(row => row.key === "verified_checkin_monitor")?.value,
+    settingRows.find(row => row.key === "monitoring_started_at")?.value,
+  ));
+  const zoomFallback = zoomSourceWhenUnstored(zoomSyncEnabled());
   const stored = new Map(rows.map(row => [row.source, row]));
   const defaults: Array<{
     id: string;
@@ -2099,8 +2109,8 @@ async function sourceHealth(db: QueryDb): Promise<SourceHealth[]> {
       id: "checkin_monitor",
       source: "checkin_monitor",
       name: "Scheduled check-in coverage",
-      configured: false,
-      description: "Awaiting the verified account-timezone calendar, monitoring baseline and successful complete source read. Unknown monthly schedules never produce misses.",
+      configured: checkinFallback.status === "configured",
+      description: checkinFallback.description,
     },
     {
       id: "trainerize",
@@ -2114,10 +2124,9 @@ async function sourceHealth(db: QueryDb): Promise<SourceHealth[]> {
       id: "zoom",
       source: "zoom",
       name: "Zoom group-call attendance",
-      configured: false,
+      configured: zoomFallback.status === "configured",
       staleAfterMs: CLIENT_SCORE_CONFIG.zoomFreshHours * 60 * 60 * 1000,
-      description:
-        "Read-only attendance for four allowlisted group calls. The sync stays off until ZOOM_SYNC_ENABLED=true. Missing reports are not absences.",
+      description: zoomFallback.description,
     },
     {
       id: "client_tracker",

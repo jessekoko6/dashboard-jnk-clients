@@ -79,6 +79,28 @@ export default function SettingsPage() {
       toast.error(errorText(error, "GHL roster could not be synchronized.")),
   });
 
+  const syncCheckins = useMutation({
+    mutationFn: retentionApi.syncCheckins,
+    onSuccess: async result => {
+      if (result.status === "healthy") toast.success(result.message);
+      else toast.error(result.message);
+      await refreshWorkspace();
+    },
+    onError: (error: unknown) =>
+      toast.error(errorText(error, "Check-in coverage could not be read.")),
+  });
+
+  const syncZoom = useMutation({
+    mutationFn: retentionApi.syncZoom,
+    onSuccess: async result => {
+      if (result.status === "healthy") toast.success(result.message);
+      else toast.error(result.message);
+      await refreshWorkspace();
+    },
+    onError: (error: unknown) =>
+      toast.error(errorText(error, "Zoom attendance could not be read.")),
+  });
+
   const saveMember = useMutation({
     mutationFn: retentionApi.saveMember,
     onSuccess: async () => {
@@ -147,29 +169,24 @@ export default function SettingsPage() {
           <Database size={19} aria-hidden="true" />
         </div>
         <div className="source-list">
-          {dashboard.data.sources.map(source => (
-            <SourceRow
-              key={source.id}
-              source={source}
-              canSync={
-                mode === "live" &&
-                isHeadCoach &&
-                (isTrainerize(source) || isGhlRoster(source))
-              }
-              syncing={
-                isTrainerize(source)
-                  ? syncTrainerize.isPending
-                  : syncGhl.isPending
-              }
-              syncLabel={
-                isTrainerize(source) ? "Sync Trainerize" : "Import GHL roster"
-              }
-              onSync={() => {
-                if (isTrainerize(source)) syncTrainerize.mutate();
-                else syncGhl.mutate();
-              }}
-            />
-          ))}
+          {dashboard.data.sources.map(source => {
+            const action = sourceAction(source, {
+              trainerize: syncTrainerize,
+              ghl: syncGhl,
+              checkins: syncCheckins,
+              zoom: syncZoom,
+            });
+            return (
+              <SourceRow
+                key={source.id}
+                source={source}
+                canSync={mode === "live" && isHeadCoach && action !== null}
+                syncing={action?.pending ?? false}
+                syncLabel={action?.label ?? ""}
+                onSync={() => action?.run()}
+              />
+            );
+          })}
         </div>
         <InlineWarning>
           Connection status does not imply that every source field, historical
@@ -229,8 +246,9 @@ function ZoomConnectionCard() {
       </div>
       <p className="page-lede">
         Checks sign-in and the two approved read scopes. It does not download
-        meetings or participants, and it does not show secrets. The attendance
-        sync stays off until ZOOM_SYNC_ENABLED is set to true.
+        meetings or participants, and it does not show secrets. Sync Zoom
+        attendance, in the source list, reads the four allowlisted group calls
+        when ZOOM_SYNC_ENABLED is true. Missing reports are not absences.
       </p>
       <button
         className="button button-secondary"
@@ -551,12 +569,31 @@ function CoachSettings() {
   );
 }
 
-function isTrainerize(source: SourceHealth) {
-  return source.id === "trainerize";
-}
-
-function isGhlRoster(source: SourceHealth) {
-  return source.id === "ghl_roster";
+function sourceAction(
+  source: SourceHealth,
+  actions: {
+    trainerize: { isPending: boolean; mutate: () => void };
+    ghl: { isPending: boolean; mutate: () => void };
+    checkins: { isPending: boolean; mutate: () => void };
+    zoom: { isPending: boolean; mutate: () => void };
+  }
+): { pending: boolean; label: string; run: () => void } | null {
+  if (source.id === "trainerize") {
+    return { pending: actions.trainerize.isPending, label: "Sync Trainerize", run: () => actions.trainerize.mutate() };
+  }
+  if (source.id === "ghl_roster") {
+    return { pending: actions.ghl.isPending, label: "Import GHL roster", run: () => actions.ghl.mutate() };
+  }
+  if (source.id === "ghl_surveys") {
+    return { pending: actions.checkins.isPending, label: "Read survey submissions", run: () => actions.checkins.mutate() };
+  }
+  if (source.id === "checkin_monitor") {
+    return { pending: actions.checkins.isPending, label: "Run check-in coverage", run: () => actions.checkins.mutate() };
+  }
+  if (source.id === "zoom") {
+    return { pending: actions.zoom.isPending, label: "Sync Zoom attendance", run: () => actions.zoom.mutate() };
+  }
+  return null;
 }
 
 function LiveSignInPrompt() {

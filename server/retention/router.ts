@@ -37,6 +37,8 @@ import {
 import { isTrainerizeMessageKeyToken, requireTrainerizeMessageHeadCoach } from "./trainerizeMessageKeys";
 import { addPulseNote, getPulseClientForMode, getPulseForMode } from "./pulse";
 import { testZoomConnection } from "../integrations/zoomClient";
+import { runCheckinMonitor } from "./monitor";
+import { syncZoomAttendance } from "./zoomSync";
 import { probeTrainerizeData } from "../integrations/trainerizeProbe";
 
 const id = z.string().trim().min(1).max(80);
@@ -195,6 +197,16 @@ export const retentionRouter = router({
   syncGhl: protectedProcedure.mutation(async ({ ctx }) => {
     await requireHeadCoach(ctx.user);
     return syncGhlReadOnly();
+  }),
+
+  syncCheckins: protectedProcedure.mutation(async ({ ctx }) => {
+    await requireHeadCoach(ctx.user);
+    return runCheckinMonitor();
+  }),
+
+  syncZoom: protectedProcedure.mutation(async ({ ctx }) => {
+    await requireHeadCoach(ctx.user);
+    return syncZoomAttendance();
   }),
 
   trainerizeMessageSetup: protectedProcedure.query(async ({ ctx }) =>
