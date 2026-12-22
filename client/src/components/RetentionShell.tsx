@@ -1,5 +1,6 @@
 import { useRetentionWorkspace } from "@/contexts/RetentionWorkspaceContext";
 import { startLogin } from "@/const";
+import LoginPage from "@/pages/Login";
 import { formatDate } from "@/lib/retention-format";
 import { Menu, RefreshCw, ShieldCheck, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -33,6 +34,18 @@ export function RetentionShell({ children }: { children: ReactNode }) {
     authIdentity,
     refreshWorkspace,
   } = useRetentionWorkspace();
+
+  if (auth.loading) {
+    return (
+      <div className="login-page">
+        <p>Checking sign-in…</p>
+      </div>
+    );
+  }
+
+  if (!auth.isAuthenticated) {
+    return <LoginPage />;
+  }
 
   const title = pageTitle(location);
   const accessLabel =

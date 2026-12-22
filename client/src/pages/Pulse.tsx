@@ -276,7 +276,7 @@ function LiveSignInPrompt() {
   return (
     <section className="restricted-panel">
       <h2>Sign in to see your clients</h2>
-      <p>Client records require your approved Google account.</p>
+      <p>Client records require the team passcode or an approved Google account.</p>
     </section>
   );
 }

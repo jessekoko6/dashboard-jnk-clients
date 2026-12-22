@@ -2,6 +2,7 @@
 export function publicPlatformConfig(env: NodeJS.ProcessEnv = process.env) {
   return {
     googleConfigured: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
+    passcodeConfigured: Boolean(env.DASHBOARD_TEAM_PASSCODE?.trim()),
   };
 }
 

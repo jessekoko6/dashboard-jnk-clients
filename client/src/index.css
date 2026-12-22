@@ -2575,3 +2575,61 @@ dd,
   .pulse-layout { grid-template-columns: minmax(0, 1fr) 360px; align-items: start; }
   .pulse-panel { position: sticky; top: 12px; }
 }
+
+.login-page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: var(--paper);
+}
+.login-card {
+  width: min(100%, 420px);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 28px 22px 24px;
+}
+.login-card h1 {
+  margin-top: 8px;
+  font-size: 32px;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.login-lead,
+.login-fallback p {
+  margin-top: 10px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.login-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 22px;
+}
+.login-form label {
+  font-size: 13px;
+  font-weight: 700;
+}
+.login-form input {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  padding: 10px 12px;
+  background: #fff;
+  font-size: 16px;
+}
+.login-error {
+  color: var(--red);
+  font-size: 13px;
+}
+.login-fallback {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.login-card .button {
+  min-height: 48px;
+  font-size: 15px;
+}

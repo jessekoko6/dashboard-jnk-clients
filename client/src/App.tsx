@@ -9,6 +9,7 @@ import FollowUpsPage from "@/pages/FollowUps";
 import InsightsPage from "@/pages/Insights";
 import MessagesPage from "@/pages/Messages";
 import NotFound from "@/pages/NotFound";
+import LoginPage from "@/pages/Login";
 import ReportsPage from "@/pages/Reports";
 import SettingsPage from "@/pages/Settings";
 import { Route, Switch } from "wouter";
@@ -40,9 +41,14 @@ function App() {
       <ThemeProvider defaultTheme="light">
         <TooltipProvider>
           <Toaster position="bottom-right" />
-          <RetentionWorkspaceProvider>
-            <CareRouter />
-          </RetentionWorkspaceProvider>
+          <Switch>
+            <Route path="/login" component={LoginPage} />
+            <Route>
+              <RetentionWorkspaceProvider>
+                <CareRouter />
+              </RetentionWorkspaceProvider>
+            </Route>
+          </Switch>
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>

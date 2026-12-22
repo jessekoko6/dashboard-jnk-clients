@@ -166,7 +166,7 @@ function LiveSignInPrompt() {
     <section className="restricted-panel">
       <h2>Sign in to review live follow-ups</h2>
       <p>
-        Live assigned work is shown only after Google sign-in and server access
+        Live assigned work is shown only after team sign-in and server access
         approval.
       </p>
     </section>
