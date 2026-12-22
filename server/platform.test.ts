@@ -8,12 +8,14 @@ import { COOKIE_NAME } from "../shared/const";
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
 describe("current platform integration", () => {
-  it("exposes only whether Google sign-in is configured", () => {
-    const env = { GOOGLE_CLIENT_ID: "client", GOOGLE_CLIENT_SECRET: "secret", SESSION_SECRET: "signing-only-test", DATABASE_URL: "db-only-test", OPENAI_API_KEY: "model-key" };
-    expect(publicPlatformConfig(env)).toEqual({ googleConfigured: true });
+  it("exposes only whether Google and team passcode sign-in are configured", () => {
+    const env = { GOOGLE_CLIENT_ID: "client", GOOGLE_CLIENT_SECRET: "secret", DASHBOARD_TEAM_PASSCODE: "team-only-test", SESSION_SECRET: "signing-only-test", DATABASE_URL: "db-only-test", OPENAI_API_KEY: "model-key" };
+    expect(publicPlatformConfig(env)).toEqual({ googleConfigured: true, passcodeConfigured: true });
+    expect(publicPlatformConfig({ ...env, DASHBOARD_TEAM_PASSCODE: "   " })).toEqual({ googleConfigured: true, passcodeConfigured: false });
     const script = publicPlatformScript(env);
-    for (const value of [env.GOOGLE_CLIENT_SECRET, env.SESSION_SECRET, env.DATABASE_URL, env.OPENAI_API_KEY]) expect(script).not.toContain(value);
+    for (const value of [env.GOOGLE_CLIENT_SECRET, env.DASHBOARD_TEAM_PASSCODE, env.SESSION_SECRET, env.DATABASE_URL, env.OPENAI_API_KEY]) expect(script).not.toContain(value);
     expect(script).toContain("googleConfigured");
+    expect(script).toContain("passcodeConfigured");
   });
 
   it("does not call a model host when no key is set", async () => {

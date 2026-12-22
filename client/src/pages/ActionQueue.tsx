@@ -367,7 +367,7 @@ function LiveSignInPrompt() {
     <section className="restricted-panel">
       <h2>Sign in to review live client cases</h2>
       <p>
-        Client cases require your approved Google account and a server-validated role.
+        Client cases require team sign-in and a server-validated role.
       </p>
     </section>
   );

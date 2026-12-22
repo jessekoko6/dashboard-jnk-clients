@@ -39,6 +39,9 @@ export const ENV = {
   get googleClientSecret() {
     return process.env.GOOGLE_CLIENT_SECRET ?? "";
   },
+  get teamPasscode() {
+    return process.env.DASHBOARD_TEAM_PASSCODE ?? "";
+  },
   get openaiApiKey() {
     return process.env.OPENAI_API_KEY ?? "";
   },

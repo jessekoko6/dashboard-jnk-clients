@@ -39,6 +39,63 @@ export function isCronIdentity(user: AuthenticatedUser | null | undefined): bool
   return Boolean(user?.isCron || user?.openId.startsWith("cron_"));
 }
 
+/** Shared team passcode identity. This is a staff desk login, not a Google account. */
+export const TEAM_PASSCODE_OPEN_ID = "jnk-team";
+export const TEAM_PASSCODE_EMAIL = "jnk-team@internal.jnkcare";
+export const TEAM_PASSCODE_NAME = "JNK Team";
+
+export function isTeamPasscodeIdentity(user: AuthenticatedUser | null | undefined): boolean {
+  return user?.openId === TEAM_PASSCODE_OPEN_ID;
+}
+
+export async function ensureTeamPasscodeMembership(user: AuthenticatedUser): Promise<void> {
+  if (!isTeamPasscodeIdentity(user)) return;
+  const db = await getDb();
+  if (!db) throw new Error("Database is unavailable");
+
+  const byUser = await db
+    .select()
+    .from(retentionMemberships)
+    .where(eq(retentionMemberships.userId, user.id))
+    .limit(1);
+  if (byUser[0]) return;
+
+  const byEmail = await db
+    .select()
+    .from(retentionMemberships)
+    .where(eq(retentionMemberships.email, TEAM_PASSCODE_EMAIL))
+    .limit(1);
+  if (byEmail[0]) {
+    if (byEmail[0].userId && byEmail[0].userId !== user.id) {
+      throw new Error("Team membership is already attached to another user");
+    }
+    await db
+      .update(retentionMemberships)
+      .set({
+        userId: user.id,
+        name: TEAM_PASSCODE_NAME,
+        role: "head_coach",
+        approvedAt: byEmail[0].approvedAt ?? new Date(),
+      })
+      .where(eq(retentionMemberships.id, byEmail[0].id));
+    return;
+  }
+
+  try {
+    await db.insert(retentionMemberships).values({
+      id: randomUUID(),
+      userId: user.id,
+      email: TEAM_PASSCODE_EMAIL,
+      name: TEAM_PASSCODE_NAME,
+      role: "head_coach",
+      coachId: null,
+      approvedAt: new Date(),
+    });
+  } catch {
+    // Another successful passcode login may have created the same membership.
+  }
+}
+
 /**
  * Resolve an application approval record. A membership can be pre-provisioned
  * by email, but attaches to an auth user only after that exact normalized OAuth
@@ -84,15 +141,18 @@ export async function resolveLiveAccess(
   }
 
   if (!membership) {
-    const allowlisted = user.openId === ENV.ownerOpenId || (email ? approvedHeadEmails().has(email) : false);
+    const allowlisted =
+      user.openId === ENV.ownerOpenId ||
+      isTeamPasscodeIdentity(user) ||
+      (email ? approvedHeadEmails().has(email) : false);
     if (allowlisted) {
       const bootstrapId = randomUUID();
       try {
         await db.insert(retentionMemberships).values({
           id: bootstrapId,
           userId: user.id,
-          email: email ?? `open-id:${user.openId}`,
-          name: user.name || "Approved Head Coach",
+          email: email ?? (isTeamPasscodeIdentity(user) ? TEAM_PASSCODE_EMAIL : `open-id:${user.openId}`),
+          name: user.name || (isTeamPasscodeIdentity(user) ? TEAM_PASSCODE_NAME : "Approved Head Coach"),
           role: "head_coach",
           coachId: null,
           approvedAt: new Date(),

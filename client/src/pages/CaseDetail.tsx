@@ -674,7 +674,7 @@ function LiveSignInPrompt() {
     <section className="restricted-panel">
       <h2>Sign in to open a live case</h2>
       <p>
-        Client evidence requires your approved Google account.
+        Client evidence requires team sign-in or an approved Google account.
       </p>
     </section>
   );

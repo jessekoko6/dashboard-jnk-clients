@@ -567,7 +567,7 @@ function LiveSignInPrompt() {
     <section className="restricted-panel">
       <h2>Sign in to review live settings</h2>
       <p>
-        Source health and team access require your approved Google account.
+        Source health and team access require team sign-in or an approved Google account.
       </p>
     </section>
   );

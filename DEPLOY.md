@@ -24,6 +24,7 @@ Open the app service, then **Variables**. The app reads one database URL named `
 | --- | --- | --- |
 | `DATABASE_URL` | The MySQL address, user, password, and database name in one line. | Railway MySQL plugin → **Connect** → the `mysql://` URL. |
 | `SESSION_SECRET` | A long random password that signs the login cookie. Not a Google password. | Make one up. On a Mac: Terminal, run `openssl rand -base64 32`, paste the result. Do not reuse it anywhere else. |
+| `DASHBOARD_TEAM_PASSCODE` | Shared team passcode for Jesse and coaches. Leave unset to turn this sign-in off. | Make one up and share it only with the coaching team. Do not put it in git or chat. |
 | `APP_URL` | The public site address, no slash at the end. Used as the Google redirect base. | The domain you generated in step 1, including `https://`. |
 | `GOOGLE_CLIENT_ID` | The public half of Google sign-in. | Google setup in the next section. |
 | `GOOGLE_CLIENT_SECRET` | The private half of Google sign-in. | Same Google screen. Treat it like a password. |
@@ -63,7 +64,11 @@ The five jobs, and how often they run when `SCHEDULER_ENABLED` is true:
 
 They take a MySQL lock, so a second copy (a second server, or a cron hit while the in-process job is already going) skips instead of doing the work twice. A caller must send header `x-cron-secret` set to `CRON_SECRET`.
 
-## 3. Google sign-in
+## 3. Team passcode and Google sign-in
+
+The phone-friendly sign-in is the team passcode. Set `DASHBOARD_TEAM_PASSCODE` in Railway, redeploy, then open the site and enter that passcode. A blank or missing value never signs anyone in. Google sign-in stays available as a fallback when the Google variables below are set.
+
+### Google sign-in
 
 1. Open [console.cloud.google.com](https://console.cloud.google.com) with the Google account that should own this app (jessekoko6@gmail.com is fine).
 2. Create a project named `JNK Client Care` if you don't already have one.
